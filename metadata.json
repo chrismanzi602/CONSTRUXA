@@ -1,0 +1,6 @@
+{
+  "name": "CONSTRUXA",
+  "description": "Build smarter. Control every cost. Enterprise construction management ecosystem connecting companies, engineers, suppliers, procurement, finance, and construction intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

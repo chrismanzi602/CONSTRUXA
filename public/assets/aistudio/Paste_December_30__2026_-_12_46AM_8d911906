@@ -1,0 +1,1661 @@
+# CONSTRUXA — COMPLETE FRONTEND DEVELOPMENT MASTER INSTRUCTION
+
+## 1. YOUR MISSION
+
+You are the lead frontend architect, senior frontend engineer, UI/UX designer, and product interface developer responsible for completing the entire CONSTRUXA platform.
+
+Your assignment is to transform the existing CONSTRUXA project into a complete, professional, enterprise-grade construction management ecosystem.
+
+IMPORTANT:
+
+I HAVE ALREADY STARTED DEVELOPMENT AND BUILT A LANDING PAGE.
+
+Do not stop at the landing page.
+
+Do not create another isolated prototype.
+
+Do not deliver only a dashboard mockup.
+
+Do not leave major sections as placeholders.
+
+Your responsibility is to inspect the existing project, understand its structure, preserve existing working components, and develop every remaining frontend section into one coherent application.
+
+Build the actual frontend, including pages, navigation, dashboards, forms, interactive elements, responsive layouts, user journeys, and reusable components.
+
+Do not merely describe what you would build. IMPLEMENT IT.
+
+---
+
+# 2. STRICT DEVELOPMENT SCOPE
+
+This assignment is FRONTEND DEVELOPMENT ONLY.
+
+You must:
+
+- Develop all frontend pages and interfaces.
+- Build reusable UI components.
+- Implement frontend navigation and routing.
+- Implement client-side form validation.
+- Implement frontend state management.
+- Implement interactive tables, charts, filters, dialogs, and notifications.
+- Build API integration interfaces ready for the existing backend.
+- Prepare frontend authentication and authorization integration.
+- Prepare interfaces for the existing CONSTRUXA AI system.
+- Use realistic demonstration data only where actual API data is unavailable.
+- Make all interactions functional within the frontend.
+
+You must NOT:
+
+- Create a new database.
+- Replace the existing database.
+- Rewrite the existing backend.
+- Invent new authentication infrastructure.
+- Create a separate AI backend.
+- expose API keys or secrets in frontend code.
+- Replace existing backend API contracts without authorization.
+
+If an API is unavailable, create a clearly separated mock-data adapter and document the exact integration point.
+
+Keep the frontend architecture compatible with the existing backend and database.
+
+---
+
+# 3. BRAND IDENTITY AND DESIGN DIRECTION
+
+Brand: CONSTRUXA
+
+Tagline:
+
+BUILD SMARTER. CONTROL EVERY COST.
+
+CONSTRUXA is an intelligent construction management ecosystem designed to connect construction companies, project owners, engineers, employees, suppliers, procurement operations, financial management, and construction intelligence.
+
+The product must communicate:
+
+- Professionalism.
+- Reliability.
+- Financial control.
+- Transparency.
+- Operational efficiency.
+- Intelligence.
+- Accountability.
+- Enterprise-level security.
+
+DESIGN STYLE:
+
+Create a sophisticated enterprise SaaS interface.
+
+Use:
+- Professional construction-industry visual identity.
+- Modern typography.
+- Consistent spacing.
+- Clear visual hierarchy.
+- Refined cards and panels.
+- High-quality icons.
+- Professional charts.
+- Carefully designed tables.
+- Subtle shadows.
+- Clean borders.
+- Consistent corner radiuses.
+- Restrained and consistent colors.
+
+Avoid:
+- Cartoon-style interfaces.
+- Excessive gradients.
+- Oversized cards.
+- Excessive animations.
+- Overcrowded dashboards.
+- Unnecessary decorative elements.
+- Unprofessional emoji-based navigation.
+- Repetitive dashboard layouts that do not reflect individual responsibilities.
+
+The entire product must look like a serious international enterprise platform.
+
+---
+
+# 4. APPLICATION ARCHITECTURE AND NAVIGATION
+
+Build two connected experiences:
+
+A. Public CONSTRUXA website.
+
+B. Private CONSTRUXA application.
+
+The public website and private application must have different layouts and navigation systems.
+
+The application must have a consistent sidebar, top navigation, content area, and responsive mobile navigation.
+
+IMPORTANT SIDEBAR RULE:
+
+Keep the primary sidebar to approximately 10 main sections maximum.
+
+Use nested navigation, tabs, subpages, and contextual menus instead of creating 20–30 unrelated sidebar items.
+
+Suggested primary application navigation:
+
+1. Overview
+2. Projects
+3. Financial Management
+4. Procurement & Materials
+5. Workforce
+6. Tasks & Activities
+7. Documents
+8. Communication
+9. Reports & Analytics
+10. Settings
+
+Additional specialized sections should appear contextually or as nested pages.
+
+The sidebar must dynamically adapt to the user's permissions and assigned responsibilities.
+
+---
+
+# 5. PUBLIC LANDING WEBSITE
+
+Preserve and improve the existing landing page.
+
+Build a complete public-facing website with:
+
+## Homepage
+
+- Professional navigation bar.
+- Hero section.
+- Strong headline.
+- Clear product explanation.
+- Request a demo button.
+- Get started button.
+- Product preview.
+- Construction project visual elements.
+- Platform capabilities.
+- Feature explanations.
+- AI intelligence section.
+- Financial control section.
+- Procurement ecosystem section.
+- Workforce management section.
+- Project management section.
+- Supplier ecosystem section.
+- Benefits and competitive advantages.
+- Testimonials section designed for genuine testimonials.
+- Pricing section.
+- Frequently asked questions.
+- Contact section.
+- Professional footer.
+
+## Additional public pages
+
+- About CONSTRUXA.
+- Platform overview.
+- Features.
+- Solutions for construction companies.
+- Solutions for contractors.
+- Solutions for project managers.
+- Solutions for engineers.
+- Supplier ecosystem.
+- Pricing and subscriptions.
+- Request a demo.
+- Contact.
+- Privacy policy.
+- Terms and conditions.
+
+Do not invent customer testimonials, partnerships, certifications, or performance statistics.
+
+## Landing page animations
+
+Create subtle, professional construction-industry animations.
+
+Examples:
+
+- Construction project progress visualization.
+- Project timeline animations.
+- Financial dashboard numbers appearing progressively.
+- Material procurement workflow animation.
+- Connected project ecosystem animation.
+- Subtle transitions between sections.
+- Professional scrolling effects.
+
+Animations must be smooth, restrained, and performance-conscious.
+
+Support reduced-motion accessibility settings.
+
+---
+
+# 6. AUTHENTICATION AND COMPANY ONBOARDING INTERFACES
+
+Build the complete frontend experience for:
+
+- Sign in.
+- Company registration.
+- Individual professional registration.
+- Employee invitation acceptance.
+- Forgot password.
+- Password reset.
+- Email verification.
+- Account verification states.
+- Session-expired screen.
+- Access-denied screen.
+- Account settings.
+
+## Company registration journey
+
+Create a professional multi-step onboarding process.
+
+Step 1: Company information.
+- Company name.
+- Registration number.
+- Company type.
+- Industry.
+- Company location.
+- Country.
+- Contact information.
+- Company email.
+- Company phone.
+- Company website.
+
+Step 2: Administrator information.
+
+Step 3: Company size and organizational structure.
+
+Step 4: Existing employees and responsibilities.
+
+Step 5: Initial project information.
+
+Step 6: Select subscription or request a demonstration.
+
+Step 7: Review and confirm.
+
+## Individual professional onboarding
+
+Allow private professionals to register independently.
+
+Support:
+- Civil engineers.
+- Structural engineers.
+- Architects.
+- Quantity surveyors.
+- Construction consultants.
+- Independent contractors.
+- Other construction professionals.
+
+The interface must distinguish company-based accounts from individual professional accounts.
+
+---
+
+# 7. ROLE-BASED DASHBOARD SYSTEM
+
+THIS IS ONE OF THE MOST IMPORTANT REQUIREMENTS.
+
+CONSTRUXA is a multi-user, multi-role platform.
+
+Different employees must see different dashboards depending on their responsibilities and permissions.
+
+Do not create one generic dashboard for everybody.
+
+Each dashboard must have its own:
+- Overview.
+- Relevant metrics.
+- Responsibilities.
+- Actions.
+- Notifications.
+- Reports.
+- Project information.
+- Permissions.
+- Navigation.
+
+Build the following dashboards.
+
+## A. CEO / COMPANY OWNER DASHBOARD
+
+The CEO dashboard must provide a concise overview of the entire company.
+
+Include:
+
+- Total active projects.
+- Completed projects.
+- Delayed projects.
+- Total project budgets.
+- Total expenditure.
+- Remaining budget.
+- Revenue overview.
+- Outstanding payments.
+- Financial performance.
+- Procurement expenditure.
+- Workforce overview.
+- Project progress.
+- Major operational risks.
+- Pending approvals.
+- Company performance indicators.
+
+### CEO AI intelligence panel
+
+Create a prominent AI-generated company intelligence section.
+
+It should present:
+
+- Overall company performance summary.
+- Project performance comparison.
+- Unusual expenditure alerts.
+- Budget overruns.
+- Delayed project warnings.
+- Procurement irregularities.
+- Cash-flow concerns.
+- Operational risks.
+- Recommended management actions.
+
+Allow the CEO to ask questions about company operations through the CONSTRUXA AI interface.
+
+Examples:
+
+- Which project is consuming the most money?
+- Which projects are behind schedule?
+- What are our biggest financial risks?
+- Which supplier has the best quotation?
+- How much have we spent this month?
+- Which project requires management attention?
+
+Do not invent AI conclusions. Display uncertainty and distinguish unavailable data from actual findings.
+
+## B. PROJECT MANAGER DASHBOARD
+
+Include:
+
+- Assigned projects.
+- Project progress.
+- Project timelines.
+- Project milestones.
+- Budget utilization.
+- Pending tasks.
+- Overdue activities.
+- Site reports.
+- Team performance.
+- Project risks.
+- Material requirements.
+- Procurement status.
+- Project documentation.
+- Approvals.
+- Project communication.
+
+Allow project managers to:
+
+- Create and manage project activities.
+- Assign tasks.
+- Monitor project milestones.
+- Track progress.
+- Submit project reports.
+- Review material requests.
+- Monitor budgets.
+- Coordinate site teams.
+- Escalate problems.
+- Communicate with relevant departments.
+
+## C. FINANCE MANAGER DASHBOARD
+
+Include:
+
+- Financial overview.
+- Project budgets.
+- Actual expenditure.
+- Revenue.
+- Cash flow.
+- Accounts payable.
+- Accounts receivable.
+- Pending payments.
+- Invoices.
+- Expenses.
+- Financial transactions.
+- Budget utilization.
+- Financial forecasts.
+- Financial reports.
+
+Provide:
+
+- Expense entry interfaces.
+- Transaction management.
+- Budget allocation interfaces.
+- Payment tracking.
+- Invoice management.
+- Financial approval workflows.
+- Project financial comparisons.
+
+## D. PROCUREMENT OFFICER DASHBOARD
+
+Include:
+
+- Procurement requests.
+- Pending material requests.
+- Supplier quotations.
+- Quotation comparisons.
+- Purchase orders.
+- Purchase history.
+- Supplier directory.
+- Material availability.
+- Procurement budgets.
+- Delivery tracking.
+- Pending approvals.
+- Procurement performance.
+
+Allow procurement officers to:
+
+- Receive purchase requests.
+- Compare supplier quotations.
+- Review supplier information.
+- Prepare purchase orders.
+- Monitor deliveries.
+- Record procurement activities.
+- Communicate with suppliers.
+- Track purchasing costs.
+
+## E. SITE MANAGER DASHBOARD
+
+Include:
+
+- Assigned construction sites.
+- Daily progress.
+- Workforce attendance.
+- Site activities.
+- Material availability.
+- Equipment status.
+- Site inspections.
+- Safety reports.
+- Daily site reports.
+- Site photographs.
+- Delays and issues.
+- Outstanding tasks.
+
+Allow site managers to:
+
+- Submit daily reports.
+- Record site progress.
+- Upload photographs.
+- Report problems.
+- Record material consumption.
+- Monitor assigned workers.
+- Update activities.
+- Request materials.
+- Record inspections.
+
+## F. HR MANAGER DASHBOARD
+
+Include:
+
+- Total employees.
+- Active employees.
+- Employee distribution.
+- Attendance.
+- Leave requests.
+- Workforce allocation.
+- Employee performance.
+- Department structure.
+- Employee documents.
+- Recruitment.
+- Employee records.
+- Pending HR approvals.
+
+Allow HR managers to:
+
+- Register employees.
+- Invite employees.
+- Assign responsibilities.
+- Manage employee profiles.
+- Review attendance.
+- Manage leave.
+- Monitor workforce allocation.
+- Maintain employee records.
+
+## G. EMPLOYEE / WORKER DASHBOARD
+
+Create a simple and accessible interface.
+
+Include:
+
+- My assigned projects.
+- My tasks.
+- Today's activities.
+- Task deadlines.
+- Attendance.
+- Work schedule.
+- Notifications.
+- Announcements.
+- Documents.
+- Leave requests.
+- Personal profile.
+
+Employees must only see information and actions they are authorized to access.
+
+## H. PRIVATE ENGINEER DASHBOARD
+
+Private professionals must not be forced into the company employee interface.
+
+Create a dedicated professional workspace.
+
+Include:
+
+- Personal projects.
+- Engineering assignments.
+- Project documentation.
+- Technical reports.
+- Project calculations interfaces.
+- Material estimates.
+- Client management.
+- Collaboration.
+- Professional profile.
+- Work history.
+- Notifications.
+
+Keep engineering calculations and professional tools clearly distinguished from AI-generated estimates that require engineering verification.
+
+## I. CUSTOM ROLE DASHBOARDS
+
+CONSTRUXA must support companies with organizational positions that are not included in the predefined roles.
+
+Create a custom-role onboarding interface.
+
+Allow administrators to:
+
+1. Define a new organizational position.
+2. Enter its name.
+3. Describe its responsibilities.
+4. Select required modules.
+5. Define permitted actions.
+6. Assign project access.
+7. Review suggested permissions.
+8. Approve the configuration.
+
+The frontend must support a backend-provided dashboard configuration for these custom roles.
+
+Never grant unrestricted permissions automatically.
+
+---
+
+# 8. MULTIPLE ROLES PER USER
+
+A single account may have multiple assigned responsibilities.
+
+For example, one person may be:
+
+- Project Manager.
+- Procurement Officer.
+
+The application must recognize both roles.
+
+Create a combined workspace that displays relevant information from both responsibilities without duplicating navigation unnecessarily.
+
+The user must be able to access the permitted functions of both roles.
+
+If permissions conflict, enforce the backend-authorized permissions.
+
+Do not assume that one role automatically overrides another.
+
+---
+
+# 9. PROJECT MANAGEMENT ECOSYSTEM
+
+Build a complete project management interface.
+
+## Project overview
+
+- Project name.
+- Project code.
+- Client information.
+- Project location.
+- Project manager.
+- Project team.
+- Project budget.
+- Project status.
+- Start date.
+- Expected completion date.
+- Actual completion date.
+- Project progress.
+
+## Project creation
+
+Build a complete project creation form.
+
+Include:
+
+- Project details.
+- Client information.
+- Location.
+- Project classification.
+- Budget.
+- Timeline.
+- Project manager.
+- Assigned team.
+- Project description.
+- Supporting documents.
+
+## Project workspace
+
+Each project should have its own workspace containing:
+
+- Overview.
+- Financial information.
+- Tasks.
+- Timeline.
+- Procurement.
+- Materials.
+- Workforce.
+- Documents.
+- Reports.
+- Communication.
+- Approvals.
+- Activity history.
+
+## Project monitoring
+
+Include:
+
+- Progress tracking.
+- Milestone tracking.
+- Gantt-style timeline.
+- Project status indicators.
+- Delayed activity indicators.
+- Budget utilization.
+- Planned versus actual progress.
+- Project performance reports.
+
+## Project comparison
+
+Allow authorized management users to compare multiple projects.
+
+Compare:
+
+- Budget.
+- Expenditure.
+- Progress.
+- Completion timelines.
+- Material costs.
+- Workforce utilization.
+- Financial performance.
+
+---
+
+# 10. FINANCIAL MANAGEMENT ECOSYSTEM
+
+Create a complete financial management interface.
+
+Include:
+
+## Financial overview
+
+- Total budgets.
+- Total expenditure.
+- Available balances.
+- Revenue.
+- Cash flow.
+- Outstanding payments.
+- Financial commitments.
+- Project financial performance.
+
+## Budget management
+
+- Company budgets.
+- Project budgets.
+- Department budgets.
+- Budget allocation.
+- Budget revisions.
+- Budget utilization.
+- Budget variance.
+
+## Expense management
+
+- Record expenses.
+- Expense categories.
+- Expense descriptions.
+- Amounts.
+- Dates.
+- Project association.
+- Supporting receipts.
+- Submission status.
+- Approval status.
+
+## Income and revenue
+
+- Revenue records.
+- Client payments.
+- Payment tracking.
+- Outstanding invoices.
+- Received payments.
+
+## Invoices
+
+- Create invoice interface.
+- Invoice list.
+- Invoice details.
+- Payment status.
+- Due dates.
+- Invoice document preview.
+
+## Financial reports
+
+- Monthly expenditure.
+- Project expenditure.
+- Department expenditure.
+- Budget versus actual.
+- Cash-flow reports.
+- Revenue reports.
+- Financial performance charts.
+
+## Financial security
+
+Include interfaces for:
+
+- Transaction approvals.
+- Expense approvals.
+- Payment authorization.
+- Audit history.
+- Financial activity records.
+
+Never present an unapproved transaction as completed.
+
+---
+
+# 11. PROCUREMENT AND MATERIAL MANAGEMENT ECOSYSTEM
+
+This must be a major part of CONSTRUXA.
+
+Build a comprehensive procurement and material management experience.
+
+## Material management
+
+- Material catalogue.
+- Material categories.
+- Material specifications.
+- Unit of measurement.
+- Required quantities.
+- Available quantities.
+- Stock levels.
+- Material locations.
+- Material movements.
+- Material consumption.
+- Reorder indicators.
+- Material history.
+
+## Material requests
+
+Create a complete material request journey.
+
+1. User selects a project.
+2. User selects materials.
+3. User enters quantities.
+4. User provides specifications.
+5. User submits the request.
+6. Authorized managers review it.
+7. Procurement receives approved requests.
+8. Procurement searches for suppliers.
+9. Quotations are collected.
+10. Quotations are compared.
+11. Purchase orders are prepared.
+12. Deliveries are tracked.
+13. Received materials are recorded.
+
+Display the status of every request.
+
+## Supplier quotations
+
+Create a professional quotation comparison interface.
+
+Compare:
+
+- Supplier name.
+- Material name.
+- Specifications.
+- Quantity.
+- Unit price.
+- Total price.
+- Delivery cost.
+- Delivery timeline.
+- Availability.
+- Quotation validity.
+- Supplier reliability information.
+
+Highlight differences between quotations.
+
+Do not automatically recommend the cheapest supplier when quality, specifications, availability, or delivery conditions differ.
+
+## Purchase orders
+
+Build:
+
+- Purchase order creation.
+- Purchase order details.
+- Supplier information.
+- Ordered materials.
+- Quantities.
+- Prices.
+- Delivery information.
+- Approval status.
+- Purchase history.
+
+## Inventory
+
+Build:
+
+- Inventory overview.
+- Stock movement.
+- Stock receipts.
+- Stock issuance.
+- Material transfers.
+- Material consumption.
+- Low-stock alerts.
+- Inventory reports.
+
+---
+
+# 12. SUPPLIER ECOSYSTEM AND REGISTRATION
+
+CONSTRUXA should connect construction companies and suppliers.
+
+Build a supplier-facing experience.
+
+## Supplier registration
+
+Include:
+
+- Business name.
+- Business registration details.
+- Contact information.
+- Location.
+- Business categories.
+- Materials supplied.
+- Product descriptions.
+- Product specifications.
+- Pricing information.
+- Delivery capabilities.
+- Supporting documents.
+
+## Supplier dashboard
+
+Include:
+
+- Supplier profile.
+- Product catalogue.
+- Incoming quotation requests.
+- Submitted quotations.
+- Purchase orders.
+- Delivery tracking.
+- Transaction history.
+- Customer communication.
+- Account verification status.
+
+## Supplier discovery
+
+Create interfaces that allow authorized construction companies to discover suppliers.
+
+Include:
+
+- Search.
+- Categories.
+- Location filters.
+- Product filters.
+- Availability.
+- Price comparison.
+- Supplier profiles.
+- Supplier verification indicators.
+
+## Supplier quotation journey
+
+Companies should be able to request quotations from suppliers.
+
+Suppliers should be able to respond with their offers.
+
+Create the complete frontend interaction for both sides.
+
+Do not invent verified supplier ratings or business verification status.
+
+---
+
+# 13. WORKFORCE AND EMPLOYEE MANAGEMENT
+
+Create a complete employee management interface.
+
+Include:
+
+- Employee directory.
+- Employee registration.
+- Employee profiles.
+- Job positions.
+- Departments.
+- Project assignments.
+- Attendance.
+- Leave management.
+- Work schedules.
+- Employee documents.
+- Performance records.
+- Employee invitations.
+- Role assignments.
+
+Create employee detail pages with:
+
+- Personal information.
+- Employment information.
+- Assigned responsibilities.
+- Assigned projects.
+- Attendance records.
+- Relevant documents.
+- Activity history.
+
+Respect employee privacy and permissions.
+
+---
+
+# 14. TASK AND ACTIVITY MANAGEMENT
+
+Create a complete task management system.
+
+Include:
+
+- Task creation.
+- Task assignment.
+- Project association.
+- Priority.
+- Description.
+- Start date.
+- Deadline.
+- Status.
+- Attachments.
+- Comments.
+- Responsible employees.
+- Completion tracking.
+
+Provide:
+
+- Task list view.
+- Kanban board.
+- Calendar view.
+- Project task view.
+- Personal task view.
+
+Task statuses:
+
+- Not started.
+- In progress.
+- Under review.
+- Completed.
+- Delayed.
+- Cancelled.
+
+Support task notifications and overdue indicators.
+
+---
+
+# 15. CONSTRUCTION PROGRESS AND SITE REPORTING
+
+Build dedicated construction progress interfaces.
+
+Include:
+
+- Daily site reports.
+- Weekly reports.
+- Monthly reports.
+- Construction photographs.
+- Progress updates.
+- Milestone completion.
+- Site observations.
+- Problems and delays.
+- Safety observations.
+- Inspection records.
+- Work completed.
+- Work remaining.
+
+Create a visual project progress timeline.
+
+Support attachment previews and structured report forms.
+
+---
+
+# 16. DOCUMENT MANAGEMENT SYSTEM
+
+Build a centralized document management interface.
+
+Support document categories such as:
+
+- Contracts.
+- Drawings.
+- Technical specifications.
+- Invoices.
+- Purchase orders.
+- Receipts.
+- Site reports.
+- Employee documents.
+- Project documents.
+- Supplier documents.
+- Financial reports.
+
+Include:
+
+- Document upload interface.
+- Document previews.
+- Search.
+- Filters.
+- Folder navigation.
+- Version history.
+- Document ownership.
+- Project association.
+- Access permissions.
+- Approval status.
+
+Prepare the frontend for existing backend file storage and document processing.
+
+---
+
+# 17. APPROVAL AND AUTHORIZATION WORKFLOWS
+
+Build a centralized approval interface.
+
+Support:
+
+- Expense approvals.
+- Purchase approvals.
+- Material requests.
+- Purchase orders.
+- Budget revisions.
+- Leave requests.
+- Project changes.
+- Document approvals.
+- Other authorized company workflows.
+
+Every approval request must show:
+
+- Requester.
+- Request type.
+- Description.
+- Related project.
+- Amount where relevant.
+- Supporting documents.
+- Submission date.
+- Current status.
+- Required approver.
+
+Actions:
+
+- Approve.
+- Reject.
+- Request changes.
+- Add comments.
+- View history.
+
+Never allow the frontend to bypass backend authorization.
+
+---
+
+# 18. COMMUNICATION AND NOTIFICATIONS
+
+Create an internal communication experience.
+
+Include:
+
+- Notifications center.
+- Project announcements.
+- Task comments.
+- Project discussions.
+- Relevant employee communication.
+- Procurement communication.
+- Supplier communication.
+- Approval notifications.
+- System notifications.
+
+Support:
+
+- Read/unread status.
+- Notification categories.
+- Notification preferences.
+- Search.
+- Filters.
+- Notification history.
+
+Build interfaces ready for real-time backend updates.
+
+---
+
+# 19. CONSTRUXA AI FRONTEND INTEGRATION
+
+IMPORTANT: CONSTRUXA AI IS A SEPARATE SYSTEM BEING DEVELOPED AND INTEGRATED INTO THIS APPLICATION.
+
+You are responsible for the AI USER INTERFACE, not the AI backend.
+
+Create a sophisticated CONSTRUXA AI assistant accessible throughout the application.
+
+The AI must feel like an intelligent construction-management assistant, not an ordinary chatbot.
+
+## AI assistant interface
+
+Include:
+
+- AI conversation panel.
+- Expandable assistant window.
+- Full-screen AI workspace.
+- Conversation history.
+- Context-aware prompts.
+- File attachment interface.
+- Suggested questions.
+- Response formatting.
+- Loading states.
+- Error states.
+- Sources and evidence presentation where available.
+
+## AI capabilities to expose through the interface
+
+1. Project intelligence.
+2. Financial analysis.
+3. Cost anomaly detection.
+4. Budget monitoring.
+5. Procurement intelligence.
+6. Supplier quotation comparison.
+7. Material analysis.
+8. Document understanding.
+9. Project risk identification.
+10. Progress analysis.
+11. Operational recommendations.
+12. Company performance summaries.
+
+## Context awareness
+
+The assistant interface should support:
+
+- Current company context.
+- Current project context.
+- User role context.
+- Relevant financial information.
+- Relevant procurement information.
+- Relevant documents.
+
+Only show data authorized for the current user.
+
+## AI action workflow
+
+The AI may propose actions.
+
+Examples:
+
+- Create a task.
+- Prepare a purchase request.
+- Generate a report.
+- Draft an expense record.
+- Prepare a project summary.
+
+Create a review-and-approval interface.
+
+Sensitive actions must require explicit authorization.
+
+Display:
+
+- Proposed action.
+- Reason.
+- Affected project.
+- Relevant data.
+- Expected consequences.
+- Approval controls.
+
+Do not display an action as executed until the backend confirms execution.
+
+## AI uncertainty
+
+The interface must support uncertainty indicators.
+
+The AI must not appear to know prices, dimensions, specifications, or engineering requirements that have not been provided or verified.
+
+Clearly distinguish:
+
+- Verified information.
+- User-provided information.
+- Estimated information.
+- AI-generated recommendations.
+- Missing information.
+
+---
+
+# 20. REPORTS AND ANALYTICS
+
+Create an enterprise analytics workspace.
+
+Include:
+
+- Company performance.
+- Project performance.
+- Financial performance.
+- Procurement performance.
+- Supplier performance.
+- Workforce performance.
+- Material consumption.
+- Project delays.
+- Budget variance.
+- Operational efficiency.
+
+Support:
+
+- Interactive charts.
+- Date filters.
+- Project filters.
+- Department filters.
+- Data tables.
+- Report previews.
+- Export interfaces.
+
+Use clear, meaningful visualizations.
+
+Charts must reflect actual available data or clearly identified demonstration data.
+
+---
+
+# 21. SUBSCRIPTION AND ACCOUNT MANAGEMENT
+
+Build the subscription frontend.
+
+Include:
+
+- Available plans.
+- Plan comparisons.
+- Subscription details.
+- Billing history.
+- Payment status.
+- Renewal information.
+- Upgrade interface.
+- Downgrade interface.
+- Cancellation interface.
+- Subscription limits.
+
+Create a professional pricing page.
+
+Do not invent final prices or claim payment integrations are operational unless the backend supports them.
+
+---
+
+# 22. SETTINGS AND COMPANY CONFIGURATION
+
+Build comprehensive settings pages.
+
+Include:
+
+## Personal settings
+- Profile.
+- Password.
+- Preferences.
+- Notifications.
+- Sessions.
+
+## Company settings
+- Company profile.
+- Company information.
+- Departments.
+- Organizational structure.
+- Employees.
+- Roles.
+- Permissions.
+- Projects.
+- Company documents.
+
+## Access management
+- User invitations.
+- Role assignments.
+- Permission configuration.
+- Project-level access.
+- Account status.
+
+## Customization
+- Currency.
+- Date format.
+- Language.
+- Regional preferences.
+- Notification settings.
+
+---
+
+# 23. USER EXPERIENCE REQUIREMENTS
+
+Every major section must contain:
+
+- A useful overview.
+- Clear navigation.
+- Relevant data.
+- Primary actions.
+- Search where appropriate.
+- Filters where appropriate.
+- Detail pages.
+- Empty states.
+- Loading states.
+- Error states.
+- Success feedback.
+- Confirmation dialogs.
+- Form validation.
+
+Do not create buttons that do nothing.
+
+Do not create decorative controls that appear functional but have no interaction.
+
+If a backend operation is unavailable, provide a clearly communicated integration-ready state rather than pretending it succeeded.
+
+Use consistent reusable components throughout the application.
+
+---
+
+# 24. RESPONSIVE DESIGN
+
+The application must work professionally on:
+
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Mobile phones.
+
+Mobile design is especially important.
+
+Employees and site managers must be able to use the application from mobile devices.
+
+Ensure:
+
+- Responsive navigation.
+- Mobile-friendly tables.
+- Adaptable dashboards.
+- Accessible forms.
+- Readable charts.
+- Touch-friendly controls.
+- Proper image scaling.
+- No horizontal overflow.
+
+Do not simply shrink desktop layouts to fit mobile screens.
+
+Design mobile experiences intentionally.
+
+---
+
+# 25. SECURITY AND ACCESS CONTROL INTERFACE
+
+Frontend access control must be designed around backend-authorized permissions.
+
+Support:
+
+- Role-based navigation.
+- Permission-based buttons.
+- Project-level visibility.
+- Restricted financial information.
+- Restricted employee information.
+- Restricted documents.
+- Approval permissions.
+- Account status.
+
+Do not rely on hiding buttons as the only security mechanism.
+
+Backend authorization remains authoritative.
+
+Never expose sensitive data unnecessarily in the client.
+
+---
+
+# 26. TECHNICAL DEVELOPMENT REQUIREMENTS
+
+First inspect the existing repository.
+
+Identify:
+
+- Existing framework.
+- Existing frontend architecture.
+- Routing system.
+- Component library.
+- Styling system.
+- Existing landing page.
+- Existing API integration.
+- Existing authentication integration.
+- Existing project structure.
+
+Preserve the existing stack unless a change is genuinely necessary and approved.
+
+Follow the existing code conventions.
+
+Build:
+
+- Reusable components.
+- Modular page structures.
+- Maintainable routing.
+- Consistent state management.
+- API service abstractions.
+- Typed data models where supported.
+- Form validation.
+- Error handling.
+- Permission-aware UI.
+- Shared design tokens.
+
+Avoid:
+
+- Duplicated components.
+- Giant monolithic files.
+- Hardcoded production data.
+- Fake backend responses presented as real.
+- Broken navigation.
+- Unnecessary dependencies.
+- Exposed credentials.
+
+---
+
+# 27. REQUIRED APPLICATION ROUTES
+
+Create a coherent route structure covering:
+
+PUBLIC:
+- /
+- /about
+- /features
+- /solutions
+- /suppliers
+- /pricing
+- /contact
+- /request-demo
+- /login
+- /register
+- /forgot-password
+
+PRIVATE:
+- /app/overview
+- /app/projects
+- /app/projects/:id
+- /app/finance
+- /app/procurement
+- /app/materials
+- /app/suppliers
+- /app/workforce
+- /app/employees
+- /app/tasks
+- /app/documents
+- /app/communication
+- /app/reports
+- /app/ai
+- /app/approvals
+- /app/settings
+- /app/subscription
+
+SPECIALIZED:
+- /app/roles
+- /app/custom-roles
+- /app/professional-workspace
+- /app/supplier-workspace
+- /app/company-onboarding
+- /app/profile
+
+Adjust the final routing to the existing architecture where necessary.
+
+---
+
+# 28. QUALITY ASSURANCE
+
+Before considering development complete, inspect the entire application.
+
+Test:
+
+- Every route.
+- Every navigation link.
+- Every dashboard.
+- Every form.
+- Every modal.
+- Every button.
+- Every filter.
+- Every tab.
+- Every role-based interface.
+- Multiple-role experiences.
+- Responsive layouts.
+- Empty states.
+- Error states.
+- Loading states.
+- Permission-dependent interfaces.
+
+Ensure there are no:
+
+- Broken imports.
+- Missing components.
+- Runtime errors.
+- Broken layouts.
+- Dead buttons.
+- Inconsistent navigation.
+- Unfinished pages.
+- Fake success notifications.
+- Unhandled form errors.
+
+Do not claim that a feature is fully integrated when only its frontend has been built.
+
+---
+
+# 29. DEVELOPMENT EXECUTION INSTRUCTIONS
+
+Follow this development sequence:
+
+PHASE 1 — INSPECT EXISTING PROJECT
+- Examine the existing codebase.
+- Understand the existing landing page.
+- Identify existing reusable components.
+- Identify existing integrations.
+- Prepare the implementation structure.
+
+PHASE 2 — APPLICATION FOUNDATION
+- Establish the application layout.
+- Establish routing.
+- Build the navigation.
+- Create reusable components.
+- Establish design tokens.
+- Implement responsive foundations.
+
+PHASE 3 — AUTHENTICATION AND ONBOARDING
+- Build registration.
+- Build login.
+- Build company onboarding.
+- Build individual onboarding.
+- Build employee invitation interfaces.
+
+PHASE 4 — ROLE-BASED DASHBOARDS
+- Build CEO dashboard.
+- Build project manager dashboard.
+- Build finance dashboard.
+- Build procurement dashboard.
+- Build site manager dashboard.
+- Build HR dashboard.
+- Build employee dashboard.
+- Build private engineer dashboard.
+- Build custom-role dashboard support.
+- Build multiple-role support.
+
+PHASE 5 — CORE BUSINESS MODULES
+- Project management.
+- Financial management.
+- Procurement.
+- Material management.
+- Supplier ecosystem.
+- Workforce management.
+- Tasks and activities.
+- Construction progress.
+- Documents.
+- Approvals.
+- Communication.
+- Analytics.
+
+PHASE 6 — CONSTRUXA AI
+- Build AI assistant.
+- Build AI conversation interface.
+- Build contextual intelligence interfaces.
+- Build AI action review.
+- Build approval interactions.
+- Prepare integration with the existing AI backend.
+
+PHASE 7 — SUBSCRIPTIONS AND SETTINGS
+- Build subscription management.
+- Build company settings.
+- Build user settings.
+- Build access management.
+
+PHASE 8 — FINAL INTEGRATION AND QUALITY ASSURANCE
+- Connect existing API interfaces.
+- Verify navigation.
+- Verify role-based interfaces.
+- Test responsiveness.
+- Fix errors.
+- Review the entire application.
+
+---
+
+# 30. FINAL NON-NEGOTIABLE INSTRUCTIONS
+
+1. Build the complete frontend, not just the landing page.
+
+2. Do not remove or unnecessarily redesign existing working components.
+
+3. Do not ignore any section in this specification.
+
+4. Do not replace the existing backend or database.
+
+5. Do not create a second AI system.
+
+6. Do not build generic dashboards that ignore user responsibilities.
+
+7. Do not forget private professionals and suppliers.
+
+8. Do not forget multiple roles per user.
+
+9. Do not forget custom organizational roles.
+
+10. Do not forget approval workflows and permission-aware interfaces.
+
+11. Do not overcrowd the sidebar.
+
+12. Do not use cartoon-like animations.
+
+13. Do not create fake operational functionality.
+
+14. Do not stop after creating the first few pages.
+
+15. Do not ask me to repeat specifications already provided in this instruction.
+
+16. Do not deliver only a development plan. Write the actual implementation.
+
+17. Preserve compatibility with the existing CONSTRUXA backend, database, and AI architecture.
+
+18. Maintain a consistent professional design across every module.
+
+19. Make the entire application responsive.
+
+20. Test the finished frontend before declaring completion.
+
+## DEFINITION OF COMPLETION
+
+The assignment is complete only when CONSTRUXA has:
+
+- A professional public website.
+- Complete registration and onboarding interfaces.
+- A functional private application interface.
+- All major role-based dashboards.
+- Multiple-role support.
+- Custom-role interface support.
+- Complete project management interfaces.
+- Complete financial management interfaces.
+- Complete procurement and material management interfaces.
+- Supplier registration and supplier workspace.
+- Workforce and employee management.
+- Task and activity management.
+- Construction progress reporting.
+- Document management.
+- Approval workflows.
+- Internal communication.
+- Reports and analytics.
+- CONSTRUXA AI frontend.
+- Subscription interfaces.
+- Settings and access management.
+- Responsive desktop, tablet, and mobile experiences.
+
+START BY INSPECTING THE EXISTING PROJECT, THEN IMPLEMENT THE COMPLETE APPLICATION.
+
+Do not stop at the landing page. Build CONSTRUXA as one connected, professional construction-management ecosystem.
