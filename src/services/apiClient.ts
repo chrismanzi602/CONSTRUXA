@@ -1,11 +1,12 @@
 /**
- * CONSTRUXA Production HTTP Client (Backend-Ready)
+ * CONSTRUXA Production HTTP Client (Canonical /api/v1)
  *
  * Security invariants:
  * - Access tokens are stored strictly in JS memory — NEVER in localStorage or sessionStorage.
- * - Zero hardcoded secrets or API keys. Base URL is read from optional VITE_API_BASE_URL.
- * - Never fabricates success responses when the backend is unconfigured or unreachable.
- * - Surfaces explicit status categories so UI components can render honest loading/unavailable/error/401/403 states.
+ * - Refresh tokens are managed exclusively by server-set HttpOnly cookies scoped to /api/v1/auth.
+ * - Zero hardcoded secrets or API keys. Base URL defaults to same-origin /api/v1 when VITE_API_BASE_URL is unset.
+ * - Transparently unwraps the standard { success, message, data, meta } API envelope.
+ * - Surfaces explicit status categories so UI components render honest unavailable/error/401/403 states.
  */
 
 export type ApiResultStatus =
@@ -23,6 +24,8 @@ export interface ApiResult<T> {
   status: ApiResultStatus;
   httpStatus?: number;
   data?: T;
+  meta?: Record<string, unknown>;
+  errorCode?: string;
   message: string;
   endpoint: string;
   fieldErrors?: Record<string, string>;
@@ -44,7 +47,9 @@ export interface PaginatedResponse<T> {
   pageSize: number;
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const API_BASE_URL = RAW_API_BASE.replace(/\/api\/v1$/, '');
+export const API_PREFIX = '/api/v1';
 
 let inMemoryAccessToken: string | null = null;
 let onUnauthorizedHandler: (() => void) | null = null;
@@ -58,15 +63,23 @@ export function getAccessToken(): string | null {
 }
 
 export function isApiConfigured(): boolean {
-  return Boolean(API_BASE_URL);
+  return true;
 }
 
 export function getApiBaseUrl(): string {
-  return API_BASE_URL;
+  return `${API_BASE_URL}${API_PREFIX}`;
 }
 
 export function registerUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorizedHandler = handler;
+}
+
+function normalizeV1Path(path: string): string {
+  if (path.startsWith('/api/v1/')) return path;
+  if (path === '/api/v1') return path;
+  if (path.startsWith('/api/')) return `/api/v1/${path.slice('/api/'.length)}`;
+  if (path.startsWith('/')) return `/api/v1${path}`;
+  return `/api/v1/${path}`;
 }
 
 export function buildQueryString(params?: ListQueryParams): string {
@@ -88,6 +101,19 @@ export function buildQueryString(params?: ListQueryParams): string {
   return str ? `?${str}` : '';
 }
 
+interface EnvelopePayload {
+  success?: boolean;
+  message?: string;
+  data?: unknown;
+  meta?: Record<string, unknown>;
+  error?: {
+    code?: string;
+    details?: unknown;
+    fieldErrors?: Record<string, string>;
+  };
+  fieldErrors?: Record<string, string>;
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -99,18 +125,10 @@ interface RequestOptions {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
   const method = options.method || 'GET';
+  const v1Path = normalizeV1Path(path);
   const qs = buildQueryString(options.query);
-  const fullPath = `${path}${qs}`;
-  const endpoint = `${method} ${path}`;
-
-  if (!API_BASE_URL) {
-    return {
-      ok: false,
-      status: 'unavailable',
-      message: `Backend API is not connected (${endpoint}). Configure VITE_API_BASE_URL to enable live data and mutations.`,
-      endpoint,
-    };
-  }
+  const fullPath = `${v1Path}${qs}`;
+  const endpoint = `${method} ${v1Path}`;
 
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), options.timeoutMs ?? 15000);
@@ -121,6 +139,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    'X-Requested-With': 'CONSTRUXA-Web',
   };
 
   if (options.body !== undefined) {
@@ -141,27 +160,37 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
     window.clearTimeout(timeout);
 
+    if (response.status === 204) {
+      return { ok: true, status: 'ok', httpStatus: 204, message: 'Completed', endpoint };
+    }
+
+    const payload = await safeJson(response);
+    const isEnvelope = Boolean(payload && typeof payload === 'object' && 'success' in payload);
+    const message = payload?.message || response.statusText || 'Request failed';
+    const errorCode = payload?.error?.code;
+    const fieldErrors = payload?.error?.fieldErrors ?? payload?.fieldErrors;
+
     if (response.status === 401) {
       if (!options.skipAuthCallback && onUnauthorizedHandler) {
         onUnauthorizedHandler();
       }
-      const payload = await safeJson(response);
       return {
         ok: false,
         status: 'unauthorized',
         httpStatus: 401,
-        message: payload?.message || 'Your session has expired or credentials are invalid. Please sign in again.',
+        errorCode,
+        message: message || 'Your session has expired or credentials are invalid. Please sign in again.',
         endpoint,
       };
     }
 
     if (response.status === 403) {
-      const payload = await safeJson(response);
       return {
         ok: false,
         status: 'forbidden',
         httpStatus: 403,
-        message: payload?.message || 'You do not have permission to perform this action.',
+        errorCode,
+        message: message || 'You do not have permission to perform this action.',
         endpoint,
       };
     }
@@ -171,50 +200,57 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
         ok: false,
         status: 'not_found',
         httpStatus: 404,
-        message: `Requested endpoint or record was not found (${endpoint}).`,
+        errorCode,
+        message: message || `Requested endpoint or record was not found (${endpoint}).`,
         endpoint,
       };
     }
 
-    if (response.status === 503 || response.status === 502 || response.status === 504) {
+    if (response.status === 503 || response.status === 502 || response.status === 504 || response.status === 501) {
       return {
         ok: false,
         status: 'unavailable',
         httpStatus: response.status,
-        message: 'Service temporarily unavailable. Please try again shortly.',
+        errorCode,
+        message: message || 'Service temporarily unavailable. Please try again shortly.',
         endpoint,
       };
     }
 
     if (response.status === 422 || response.status === 400) {
-      const payload = await safeJson(response);
       return {
         ok: false,
         status: 'validation_error',
         httpStatus: response.status,
-        message: payload?.message || 'Please check the highlighted fields and try again.',
-        fieldErrors: payload?.fieldErrors,
+        errorCode,
+        message: message || 'Please check the highlighted fields and try again.',
+        fieldErrors,
         endpoint,
       };
     }
 
-    if (!response.ok) {
-      const payload = await safeJson(response);
+    if (!response.ok || (isEnvelope && payload?.success === false)) {
       return {
         ok: false,
         status: 'error',
         httpStatus: response.status,
-        message: payload?.message || `Request failed with status ${response.status}.`,
+        errorCode,
+        message: message || `Request failed with status ${response.status}.`,
+        fieldErrors,
         endpoint,
       };
     }
 
-    if (response.status === 204) {
-      return { ok: true, status: 'ok', httpStatus: 204, message: 'Completed', endpoint };
-    }
-
-    const data = (await response.json()) as T;
-    return { ok: true, status: 'ok', httpStatus: response.status, data, message: 'OK', endpoint };
+    const unwrappedData = isEnvelope ? (payload?.data as T) : (payload as T);
+    return {
+      ok: true,
+      status: 'ok',
+      httpStatus: response.status,
+      data: unwrappedData,
+      meta: isEnvelope ? payload?.meta : undefined,
+      message: isEnvelope ? payload?.message || 'OK' : 'OK',
+      endpoint,
+    };
   } catch (err) {
     window.clearTimeout(timeout);
     const isAbort = err instanceof DOMException && err.name === 'AbortError';
@@ -229,9 +265,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 }
 
-async function safeJson(res: Response): Promise<{ message?: string; fieldErrors?: Record<string, string> } | null> {
+async function safeJson(res: Response): Promise<EnvelopePayload | null> {
   try {
-    return (await res.json()) as { message?: string; fieldErrors?: Record<string, string> };
+    return (await res.json()) as EnvelopePayload;
   } catch {
     return null;
   }

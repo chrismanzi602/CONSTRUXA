@@ -346,9 +346,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (!apiConfigured) return;
     let active = true;
-    authService.me().then(async (res) => {
+    authService.refresh().then(async (res) => {
       if (!active) return;
-      if (res.ok && res.data?.user) {
+      if (res.ok && res.data?.user && res.data?.accessToken) {
         setAccessToken(res.data.accessToken);
         setCurrentUser(res.data.user);
         setData((prev) => ({
