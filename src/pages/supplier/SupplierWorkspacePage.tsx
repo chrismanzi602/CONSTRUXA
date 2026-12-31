@@ -27,13 +27,14 @@ export const SupplierWorkspacePage: React.FC = () => {
     materialRequests,
     quotations,
     purchaseOrders,
+    pushToast,
     submitSupplierQuotation,
     updatePoDeliveryStatus,
     addSupplierProduct,
   } = useApp();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const mySupplier = suppliers.find((s) => s.email === currentUser?.email) || suppliers[0] || null;
+  const mySupplier = currentUser?.email ? suppliers.find((s) => s.email === currentUser.email) || null : null;
   const initialTab = searchParams.get('tab');
   const [tab, setTab] = useState(initialTab && VALID_SUPPLIER_TABS.has(initialTab) ? initialTab : 'rfqs');
 
@@ -68,7 +69,10 @@ export const SupplierWorkspacePage: React.FC = () => {
   const handleSubmitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     const req = materialRequests.find((r) => r.id === quoteModalReq);
-    if (!req || !mySupplier) return;
+    if (!req || !mySupplier) {
+      pushToast('Unable to submit offer', 'Your supplier profile or the selected RFQ could not be verified.', 'warning');
+      return;
+    }
     const unitPrice = Number(quoteForm.unitPrice) || 0;
     const deliveryCost = Number(quoteForm.deliveryCost) || 0;
     submitSupplierQuotation({
@@ -317,7 +321,10 @@ export const SupplierWorkspacePage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!mySupplier) return;
+            if (!mySupplier) {
+              pushToast('Profile required', 'Your supplier profile must be loaded before adding catalogue products.', 'warning');
+              return;
+            }
             addSupplierProduct(mySupplier.id, {
               id: `sp-${Date.now()}`,
               name: prodForm.name,

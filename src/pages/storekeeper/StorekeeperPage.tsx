@@ -46,10 +46,15 @@ export const StorekeeperPage: React.FC = () => {
     projects,
     company,
     currentUser,
+    hasPermission,
+    pushToast,
     recordStockMovement,
     addDamagedMaterial,
     addMaterialRequest,
   } = useApp();
+
+  const canManageStock = hasPermission('warehouse.manage') || hasPermission('materials.manage_stock');
+  const canRequestMaterial = hasPermission('procurement.request_material') || hasPermission('warehouse.manage') || hasPermission('materials.manage_stock');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
@@ -114,10 +119,17 @@ export const StorekeeperPage: React.FC = () => {
     setMovOpen(true);
   };
 
+  const effectiveMaterialId = materials.some((m) => m.id === movForm.materialId) ? movForm.materialId : materials[0]?.id || '';
+  const effectiveReqProjectId = projects.some((p) => p.id === reqForm.projectId) ? reqForm.projectId : projects[0]?.id || '';
+  const effectiveWarehouseName = warehouses.some((w) => w.name === dmgForm.warehouseName) ? dmgForm.warehouseName : warehouses[0]?.name || 'Main Depot';
+
   const submitMovement = (e: React.FormEvent) => {
     e.preventDefault();
-    const mat = materials.find((m) => m.id === movForm.materialId);
-    if (!mat) return;
+    const mat = materials.find((m) => m.id === effectiveMaterialId);
+    if (!mat) {
+      pushToast('Material required', 'Add material SKUs to inventory before recording a movement.', 'warning');
+      return;
+    }
     recordStockMovement({
       materialId: mat.id,
       materialName: mat.name,
@@ -141,7 +153,7 @@ export const StorekeeperPage: React.FC = () => {
       sku: dmgForm.sku,
       quantity: Number(dmgForm.quantity) || 1,
       unit: dmgForm.unit,
-      warehouseName: dmgForm.warehouseName,
+      warehouseName: effectiveWarehouseName,
       cause: dmgForm.cause,
       reportedBy: currentUser?.name || 'Storekeeper',
       status: 'quarantined',
@@ -152,10 +164,14 @@ export const StorekeeperPage: React.FC = () => {
 
   const submitRequest = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === reqForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveReqProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create or assign a project before submitting a stock request.', 'warning');
+      return;
+    }
     addMaterialRequest({
-      projectId: reqForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       requestedBy: currentUser?.name || 'Storekeeper',
       materialName: reqForm.materialName,
       specification: reqForm.specification,
@@ -190,18 +206,24 @@ export const StorekeeperPage: React.FC = () => {
         subtitle="Track multi-site stock levels, goods receipts, material issues, transfers, stock requests, and damaged stock quarantine."
         action={
           <>
-            <Button variant="outline" size="sm" onClick={() => openMovModal('receipt')}>
-              <PackageCheck className="w-3.5 h-3.5" /> Record Receipt
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => openMovModal('issuance')}>
-              <PackageMinus className="w-3.5 h-3.5" /> Issue Material
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => openMovModal('transfer')}>
-              <Repeat className="w-3.5 h-3.5" /> Transfer Stock
-            </Button>
-            <Button size="sm" onClick={() => setReqOpen(true)}>
-              <Plus className="w-3.5 h-3.5" /> Stock Request
-            </Button>
+            {canManageStock && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => openMovModal('receipt')}>
+                  <PackageCheck className="w-3.5 h-3.5" /> Record Receipt
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => openMovModal('issuance')}>
+                  <PackageMinus className="w-3.5 h-3.5" /> Issue Material
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => openMovModal('transfer')}>
+                  <Repeat className="w-3.5 h-3.5" /> Transfer Stock
+                </Button>
+              </>
+            )}
+            {canRequestMaterial && (
+              <Button size="sm" onClick={() => setReqOpen(true)}>
+                <Plus className="w-3.5 h-3.5" /> Stock Request
+              </Button>
+            )}
           </>
         }
       />
@@ -266,9 +288,11 @@ export const StorekeeperPage: React.FC = () => {
               title="Your material inventory is currently empty."
               description="Record goods receipts or connect warehouse inventory endpoints to track SKU quantities and reorder thresholds."
               action={
-                <Button variant="outline" onClick={() => openMovModal('receipt')}>
-                  <PackageCheck className="w-4 h-4" /> Record Receipt
-                </Button>
+                canManageStock ? (
+                  <Button variant="outline" onClick={() => openMovModal('receipt')}>
+                    <PackageCheck className="w-4 h-4" /> Record Receipt
+                  </Button>
+                ) : undefined
               }
             />
           ) : (
@@ -375,9 +399,11 @@ export const StorekeeperPage: React.FC = () => {
             title="No procurement requests yet."
             description="Requests submitted here route directly to Project Manager and Procurement approvals."
             action={
-              <Button size="sm" onClick={() => setReqOpen(true)}>
-                <Plus className="w-3.5 h-3.5" /> Stock Request
-              </Button>
+              canRequestMaterial ? (
+                <Button size="sm" onClick={() => setReqOpen(true)}>
+                  <Plus className="w-3.5 h-3.5" /> Stock Request
+                </Button>
+              ) : undefined
             }
           />
         ) : (
@@ -448,9 +474,11 @@ export const StorekeeperPage: React.FC = () => {
           <Panel className="overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-slate-900">Damaged / Quarantined Stock</h2>
-              <Button variant="outline" size="sm" onClick={() => setDmgOpen(true)}>
-                <Plus className="w-3.5 h-3.5" /> Log Damage
-              </Button>
+              {canManageStock && (
+                <Button variant="outline" size="sm" onClick={() => setDmgOpen(true)}>
+                  <Plus className="w-3.5 h-3.5" /> Log Damage
+                </Button>
+              )}
             </div>
             <div className="divide-y divide-slate-200">
               {damagedMaterials.length === 0 ? (
@@ -505,8 +533,14 @@ export const StorekeeperPage: React.FC = () => {
         title={movType === 'receipt' ? 'Record Material Receipt' : movType === 'issuance' ? 'Issue Material to Site' : 'Transfer Stock'}
       >
         <form onSubmit={submitMovement} className="space-y-4">
+          {materials.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No material SKUs are registered yet. Add inventory SKUs via the backend before recording movements.
+            </div>
+          )}
           <FormField label="Material" required>
-            <select value={movForm.materialId} onChange={(e) => setMovForm({ ...movForm, materialId: e.target.value })} className={inputClass}>
+            <select value={effectiveMaterialId} disabled={materials.length === 0} onChange={(e) => setMovForm({ ...movForm, materialId: e.target.value })} className={inputClass}>
+              {materials.length === 0 && <option value="">No materials available</option>}
               {materials.map((m) => (
                 <option key={m.id} value={m.id}>{m.sku} — {m.name} ({m.availableQty} {m.unit})</option>
               ))}
@@ -517,7 +551,7 @@ export const StorekeeperPage: React.FC = () => {
               <input required type="number" min="1" value={movForm.quantity} onChange={(e) => setMovForm({ ...movForm, quantity: e.target.value })} className={inputClass} />
             </FormField>
             <FormField label="Reference / GRN">
-              <input value={movForm.reference} onChange={(e) => setMovForm({ ...movForm, reference: e.target.value })} placeholder="GRN-2026-..." className={inputClass} />
+              <input value={movForm.reference} onChange={(e) => setMovForm({ ...movForm, reference: e.target.value })} placeholder="GRN-..." className={inputClass} />
             </FormField>
           </div>
           {movType === 'transfer' ? (
@@ -541,7 +575,7 @@ export const StorekeeperPage: React.FC = () => {
           )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setMovOpen(false)}>Cancel</Button>
-            <Button type="submit">Confirm Movement</Button>
+            <Button type="submit" disabled={materials.length === 0}>Confirm Movement</Button>
           </div>
         </form>
       </Modal>
@@ -581,8 +615,14 @@ export const StorekeeperPage: React.FC = () => {
 
       <Modal open={reqOpen} onClose={() => setReqOpen(false)} title="Create Stock Replenishment Request">
         <form onSubmit={submitRequest} className="space-y-4">
-          <FormField label="Project">
-            <select value={reqForm.projectId} onChange={(e) => setReqForm({ ...reqForm, projectId: e.target.value })} className={inputClass}>
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create or assign a project before submitting a stock request.
+            </div>
+          )}
+          <FormField label="Project" required>
+            <select value={effectiveReqProjectId} disabled={projects.length === 0} onChange={(e) => setReqForm({ ...reqForm, projectId: e.target.value })} className={inputClass}>
+              {projects.length === 0 && <option value="">No projects available</option>}
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -607,7 +647,7 @@ export const StorekeeperPage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setReqOpen(false)}>Cancel</Button>
-            <Button type="submit">Submit Request</Button>
+            <Button type="submit" disabled={projects.length === 0}>Submit Request</Button>
           </div>
         </form>
       </Modal>

@@ -29,6 +29,7 @@ export const SiteOperationsPage: React.FC = () => {
     siteInstructions,
     currentUser,
     hasPermission,
+    pushToast,
     addSiteReport,
     addSafetyIncident,
     addSiteInstruction,
@@ -87,12 +88,20 @@ export const SiteOperationsPage: React.FC = () => {
   const openSafety = safetyIncidents.filter((s) => s.status !== 'closed').length;
   const openSi = siteInstructions.filter((s) => s.status !== 'completed').length;
 
+  const effectiveRepProjectId = projects.some((p) => p.id === repForm.projectId) ? repForm.projectId : projects[0]?.id || '';
+  const effectiveSafProjectId = projects.some((p) => p.id === safForm.projectId) ? safForm.projectId : projects[0]?.id || '';
+  const effectiveSiProjectId = projects.some((p) => p.id === siForm.projectId) ? siForm.projectId : projects[0]?.id || '';
+
   const submitReport = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === repForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveRepProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create or assign a project before submitting a site report.', 'warning');
+      return;
+    }
     addSiteReport({
-      projectId: repForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       reportType: repForm.reportType,
       date: new Date().toISOString().slice(0, 10),
       submittedBy: currentUser?.name || 'Site Manager',
@@ -112,10 +121,14 @@ export const SiteOperationsPage: React.FC = () => {
 
   const submitSafety = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === safForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveSafProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create or assign a project before logging an HSE finding.', 'warning');
+      return;
+    }
     addSafetyIncident({
-      projectId: safForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       type: safForm.type,
       severity: safForm.severity,
       description: safForm.description,
@@ -129,10 +142,14 @@ export const SiteOperationsPage: React.FC = () => {
 
   const submitSi = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === siForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveSiProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create or assign a project before issuing a site instruction.', 'warning');
+      return;
+    }
     addSiteInstruction({
-      projectId: siForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       title: siForm.title,
       issuedBy: currentUser?.name || 'Site Manager',
       assignedTo: siForm.assignedTo,
@@ -393,9 +410,15 @@ export const SiteOperationsPage: React.FC = () => {
       {/* Modals */}
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Submit Daily Site Report">
         <form onSubmit={submitReport} className="space-y-4">
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create or assign a project first.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Project">
-              <select value={repForm.projectId} onChange={(e) => setRepForm({ ...repForm, projectId: e.target.value })} className={inputClass}>
+            <FormField label="Project" required>
+              <select value={effectiveRepProjectId} disabled={projects.length === 0} onChange={(e) => setRepForm({ ...repForm, projectId: e.target.value })} className={inputClass}>
+                {projects.length === 0 && <option value="">No projects available</option>}
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -416,16 +439,22 @@ export const SiteOperationsPage: React.FC = () => {
           </FormField>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setReportOpen(false)}>Cancel</Button>
-            <Button type="submit">Submit Report</Button>
+            <Button type="submit" disabled={projects.length === 0}>Submit Report</Button>
           </div>
         </form>
       </Modal>
 
       <Modal open={safetyOpen} onClose={() => setSafetyOpen(false)} title="Log HSE Observation / Incident">
         <form onSubmit={submitSafety} className="space-y-4">
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create or assign a project first.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Project">
-              <select value={safForm.projectId} onChange={(e) => setSafForm({ ...safForm, projectId: e.target.value })} className={inputClass}>
+            <FormField label="Project" required>
+              <select value={effectiveSafProjectId} disabled={projects.length === 0} onChange={(e) => setSafForm({ ...safForm, projectId: e.target.value })} className={inputClass}>
+                {projects.length === 0 && <option value="">No projects available</option>}
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -447,15 +476,21 @@ export const SiteOperationsPage: React.FC = () => {
           </FormField>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setSafetyOpen(false)}>Cancel</Button>
-            <Button type="submit">Log Finding</Button>
+            <Button type="submit" disabled={projects.length === 0}>Log Finding</Button>
           </div>
         </form>
       </Modal>
 
       <Modal open={siOpen} onClose={() => setSiOpen(false)} title="Issue Site Instruction">
         <form onSubmit={submitSi} className="space-y-4">
-          <FormField label="Project">
-            <select value={siForm.projectId} onChange={(e) => setSiForm({ ...siForm, projectId: e.target.value })} className={inputClass}>
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create or assign a project first.
+            </div>
+          )}
+          <FormField label="Project" required>
+            <select value={effectiveSiProjectId} disabled={projects.length === 0} onChange={(e) => setSiForm({ ...siForm, projectId: e.target.value })} className={inputClass}>
+              {projects.length === 0 && <option value="">No projects available</option>}
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -477,7 +512,7 @@ export const SiteOperationsPage: React.FC = () => {
           </FormField>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setSiOpen(false)}>Cancel</Button>
-            <Button type="submit">Issue Instruction</Button>
+            <Button type="submit" disabled={projects.length === 0}>Issue Instruction</Button>
           </div>
         </form>
       </Modal>

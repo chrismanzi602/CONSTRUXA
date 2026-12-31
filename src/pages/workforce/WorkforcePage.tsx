@@ -38,7 +38,12 @@ export const WorkforcePage: React.FC = () => {
     advanceCandidateStage,
     advancePayrollStatus,
     currentUser,
+    hasPermission,
   } = useApp();
+
+  const canManageWorkforce = hasPermission('workforce.manage');
+  const canManageRecruitment = hasPermission('hr.recruitment');
+  const canManagePayroll = hasPermission('hr.payroll');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
@@ -100,13 +105,15 @@ export const WorkforcePage: React.FC = () => {
         subtitle="Directory, recruitment pipeline, attendance, leave management, departments & roles, payroll preparation, performance, and training."
         action={
           <>
-            {tab === 'recruitment' && (
+            {tab === 'recruitment' && canManageRecruitment && (
               <Button variant="outline" onClick={() => setCandModal(true)}>
                 <Plus className="w-4 h-4" /> Add Candidate
               </Button>
             )}
             <Button variant="outline" onClick={() => setLeaveModal(true)}>Request Leave</Button>
-            <Button onClick={() => setAddModal(true)}><Plus className="w-4 h-4" /> Register / Invite Employee</Button>
+            {canManageWorkforce && (
+              <Button onClick={() => setAddModal(true)}><Plus className="w-4 h-4" /> Register / Invite Employee</Button>
+            )}
           </>
         }
       />
@@ -145,9 +152,11 @@ export const WorkforcePage: React.FC = () => {
               }
               action={
                 employees.length === 0 ? (
-                  <Button onClick={() => setAddModal(true)}>
-                    <Plus className="w-4 h-4" /> Register / Invite Employee
-                  </Button>
+                  canManageWorkforce ? (
+                    <Button onClick={() => setAddModal(true)}>
+                      <Plus className="w-4 h-4" /> Register / Invite Employee
+                    </Button>
+                  ) : undefined
                 ) : (
                   <Button variant="outline" onClick={() => setQuery('')}>Clear Search</Button>
                 )
@@ -194,7 +203,13 @@ export const WorkforcePage: React.FC = () => {
             icon={<Users className="w-5 h-5" />}
             title="No candidates in the recruitment pipeline."
             description="Add applicants to track screening, interviews, offers, and onboarding."
-            action={<Button variant="outline" onClick={() => setCandModal(true)}><Plus className="w-4 h-4" /> Add Candidate</Button>}
+            action={
+              canManageRecruitment ? (
+                <Button variant="outline" onClick={() => setCandModal(true)}>
+                  <Plus className="w-4 h-4" /> Add Candidate
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <Panel className="overflow-x-auto">
@@ -203,9 +218,11 @@ export const WorkforcePage: React.FC = () => {
                 <h2 className="font-display text-base font-semibold text-slate-900">Recruitment Pipeline</h2>
                 <p className="text-xs text-slate-500">Advance candidates from screening through offer and onboarding.</p>
               </div>
-              <Button size="sm" variant="outline" onClick={() => setCandModal(true)}>
-                <Plus className="w-3.5 h-3.5" /> Add Candidate
-              </Button>
+              {canManageRecruitment && (
+                <Button size="sm" variant="outline" onClick={() => setCandModal(true)}>
+                  <Plus className="w-3.5 h-3.5" /> Add Candidate
+                </Button>
+              )}
             </div>
             <table className="w-full text-sm min-w-[720px]">
               <thead>
@@ -235,9 +252,13 @@ export const WorkforcePage: React.FC = () => {
                       <td className="p-3"><StatusText status={c.stage === 'hired' ? 'completed' : c.stage === 'offer' ? 'approved' : 'in_progress'} /></td>
                       <td className="p-3 text-right">
                         {nextStage ? (
-                          <Button size="sm" variant="outline" onClick={() => advanceCandidateStage(c.id, nextStage)}>
-                            Move to {nextStage}
-                          </Button>
+                          canManageRecruitment ? (
+                            <Button size="sm" variant="outline" onClick={() => advanceCandidateStage(c.id, nextStage)}>
+                              Move to {nextStage}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-slate-400">Restricted</span>
+                          )
                         ) : (
                           <span className="text-xs text-emerald-700 font-medium">Hired</span>
                         )}
@@ -257,7 +278,13 @@ export const WorkforcePage: React.FC = () => {
             icon={<Users className="w-5 h-5" />}
             title="No employees have been added."
             description="Attendance rates appear once employees are registered and site check-ins are recorded by the backend."
-            action={<Button onClick={() => setAddModal(true)}><Plus className="w-4 h-4" /> Register / Invite Employee</Button>}
+            action={
+              canManageWorkforce ? (
+                <Button onClick={() => setAddModal(true)}>
+                  <Plus className="w-4 h-4" /> Register / Invite Employee
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <Panel className="p-5 space-y-4">
@@ -341,7 +368,7 @@ export const WorkforcePage: React.FC = () => {
                     <td className="p-3 text-right font-mono text-xs font-semibold">{formatCurrency(pr.netPayable)}</td>
                     <td className="p-3"><StatusText status={pr.status === 'finance_approved' ? 'approved' : pr.status === 'hr_prepared' ? 'pending' : pr.status} /></td>
                     <td className="p-3 text-right">
-                      {pr.status === 'draft' && (
+                      {pr.status === 'draft' && canManagePayroll && (
                         <Button size="sm" variant="outline" onClick={() => advancePayrollStatus(pr.id, 'hr_prepared')}>
                           Submit to Finance
                         </Button>
@@ -527,7 +554,11 @@ export const WorkforcePage: React.FC = () => {
             <FormField label="Job Position" required><input required value={empForm.position} onChange={(e) => setEmpForm({ ...empForm, position: e.target.value })} className={inputClass} placeholder="e.g. Site Engineer" /></FormField>
             <FormField label="Department">
               <select value={empForm.department} onChange={(e) => setEmpForm({ ...empForm, department: e.target.value })} className={inputClass}>
-                {company.departments.map((d) => <option key={d.id}>{d.name}</option>)}
+                {company.departments.length > 0 ? (
+                  company.departments.map((d) => <option key={d.id}>{d.name}</option>)
+                ) : (
+                  <option value="Operations">Operations</option>
+                )}
               </select>
             </FormField>
           </div>
@@ -568,6 +599,7 @@ export const WorkforcePage: React.FC = () => {
               reason: leaveForm.reason,
             });
             setLeaveModal(false);
+            setLeaveForm({ type: 'Annual', startDate: '', endDate: '', days: '', reason: '' });
           }}
           className="space-y-4"
         >

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckSquare, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { TaskItem, TaskStatus } from '../../types/construxa';
@@ -24,7 +25,11 @@ const COLUMNS: { id: TaskStatus; label: string }[] = [
 ];
 
 export const TasksPage: React.FC = () => {
-  const { tasks, projects, employees, addTask, updateTaskStatus, addTaskComment } = useApp();
+  const { tasks, projects, employees, hasPermission, pushToast, addTask, updateTaskStatus, addTaskComment } = useApp();
+  const canManageTasks = hasPermission('tasks.manage');
+  const canUpdateStatus = canManageTasks || hasPermission('tasks.update_own');
+  const canCreateProject = hasPermission('projects.create');
+
   const [view, setView] = useState('list');
   const [projectFilter, setProjectFilter] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
@@ -35,12 +40,13 @@ export const TasksPage: React.FC = () => {
     projectId: projects[0]?.id || '',
     title: '',
     description: '',
-    assigneeId: employees[0]?.id || '',
+    assigneeId: '',
     priority: 'medium' as 'low' | 'medium' | 'high' | 'critical',
     startDate: new Date().toISOString().slice(0, 10),
     dueDate: '',
   });
 
+  const effectiveProjectId = projects.some((p) => p.id === form.projectId) ? form.projectId : projects[0]?.id || '';
   const filtered = tasks.filter((t) => projectFilter === 'all' || t.projectId === projectFilter);
   const liveSelected = selectedTask ? tasks.find((t) => t.id === selectedTask.id) || null : null;
 
@@ -49,7 +55,13 @@ export const TasksPage: React.FC = () => {
       <SectionHeader
         title="Tasks & Activities"
         subtitle="Manage field activities across list, Kanban board, and deadline calendar views."
-        action={<Button onClick={() => setCreateOpen(true)}><Plus className="w-4 h-4" /> Create Task</Button>}
+        action={
+          canManageTasks ? (
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="w-4 h-4" /> Create Task
+            </Button>
+          ) : undefined
+        }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,7 +86,13 @@ export const TasksPage: React.FC = () => {
             icon={<CheckSquare className="w-5 h-5" />}
             title="No tasks created yet."
             description="Create tasks and assign them to team members to track progress and deadlines."
-            action={<Button onClick={() => setCreateOpen(true)}><Plus className="w-4 h-4" /> Create Task</Button>}
+            action={
+              canManageTasks ? (
+                <Button onClick={() => setCreateOpen(true)}>
+                  <Plus className="w-4 h-4" /> Create Task
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <Panel className="overflow-x-auto">
@@ -110,55 +128,85 @@ export const TasksPage: React.FC = () => {
       )}
 
       {view === 'kanban' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {COLUMNS.map((col) => {
-            const colTasks = filtered.filter((t) => t.status === col.id);
-            return (
-              <div key={col.id} className="bg-slate-100 rounded-lg p-3 min-h-[240px]">
-                <div className="flex items-center justify-between mb-3 px-1">
-                  <span className="text-xs font-semibold text-slate-800">{col.label}</span>
-                  <span className="font-mono text-xs text-slate-500">{colTasks.length}</span>
+        filtered.length === 0 ? (
+          <EmptyState
+            icon={<CheckSquare className="w-5 h-5" />}
+            title="No tasks on the board yet."
+            description="Create tasks to organize field work across Not Started, In Progress, Under Review, Delayed, and Completed."
+            action={
+              canManageTasks ? (
+                <Button onClick={() => setCreateOpen(true)}>
+                  <Plus className="w-4 h-4" /> Create Task
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {COLUMNS.map((col) => {
+              const colTasks = filtered.filter((t) => t.status === col.id);
+              return (
+                <div key={col.id} className="bg-slate-100 rounded-lg p-3 min-h-[240px]">
+                  <div className="flex items-center justify-between mb-3 px-1">
+                    <span className="text-xs font-semibold text-slate-800">{col.label}</span>
+                    <span className="font-mono text-xs text-slate-500">{colTasks.length}</span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {colTasks.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setSelectedTask(t)}
+                        className="w-full text-left p-3 bg-white border border-slate-200 rounded-md hover:border-blue-700 cursor-pointer"
+                      >
+                        <div className="font-mono text-[11px] text-slate-500">{t.code} · {t.dueDate}</div>
+                        <div className="text-xs font-semibold text-slate-900 mt-1">{t.title}</div>
+                        <div className="text-[11px] text-slate-600 mt-1">{t.assigneeName}</div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="space-y-2.5">
-                  {colTasks.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setSelectedTask(t)}
-                      className="w-full text-left p-3 bg-white border border-slate-200 rounded-md hover:border-blue-700 cursor-pointer"
-                    >
-                      <div className="font-mono text-[11px] text-slate-500">{t.code} · {t.dueDate}</div>
-                      <div className="text-xs font-semibold text-slate-900 mt-1">{t.title}</div>
-                      <div className="text-[11px] text-slate-600 mt-1">{t.assigneeName}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )
       )}
 
       {view === 'calendar' && (
-        <Panel className="p-5">
-          <h2 className="font-display text-base font-semibold mb-4">Chronological Deadline Schedule</h2>
-          <div className="divide-y divide-slate-100">
-            {[...filtered]
-              .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-              .map((t) => (
-                <div key={t.id} onClick={() => setSelectedTask(t)} className="py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 -mx-2 px-2 rounded">
-                  <div className="flex items-center gap-4">
-                    <span className="font-mono text-xs font-semibold text-slate-700 w-24 shrink-0">{t.dueDate}</span>
-                    <div>
-                      <div className="text-sm font-medium text-slate-900">{t.title}</div>
-                      <div className="text-xs text-slate-500">{t.projectName} · {t.assigneeName}</div>
+        filtered.length === 0 ? (
+          <EmptyState
+            icon={<CheckSquare className="w-5 h-5" />}
+            title="No scheduled task deadlines."
+            description="Once tasks with due dates are added, they will appear chronologically here."
+            action={
+              canManageTasks ? (
+                <Button onClick={() => setCreateOpen(true)}>
+                  <Plus className="w-4 h-4" /> Create Task
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <Panel className="p-5">
+            <h2 className="font-display text-base font-semibold mb-4">Chronological Deadline Schedule</h2>
+            <div className="divide-y divide-slate-100">
+              {[...filtered]
+                .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+                .map((t) => (
+                  <div key={t.id} onClick={() => setSelectedTask(t)} className="py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 -mx-2 px-2 rounded">
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono text-xs font-semibold text-slate-700 w-24 shrink-0">{t.dueDate || 'No date'}</span>
+                      <div>
+                        <div className="text-sm font-medium text-slate-900">{t.title}</div>
+                        <div className="text-xs text-slate-500">{t.projectName} · {t.assigneeName}</div>
+                      </div>
                     </div>
+                    <StatusText status={t.status} />
                   </div>
-                  <StatusText status={t.status} />
-                </div>
-              ))}
-          </div>
-        </Panel>
+                ))}
+            </div>
+          </Panel>
+        )
       )}
 
       <Drawer
@@ -178,6 +226,7 @@ export const TasksPage: React.FC = () => {
             <FormField label="Update Status">
               <select
                 value={liveSelected.status}
+                disabled={!canUpdateStatus}
                 onChange={(e) => updateTaskStatus(liveSelected.id, e.target.value as TaskStatus)}
                 className={inputClass}
               >
@@ -216,14 +265,21 @@ export const TasksPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const p = projects.find((x) => x.id === form.projectId);
+            const p = projects.find((x) => x.id === effectiveProjectId);
             const emp = employees.find((x) => x.id === form.assigneeId);
-            if (!p) return;
+            if (!p) {
+              pushToast('Project required', 'Create a project before adding tasks.', 'warning');
+              return;
+            }
+            if (!form.title.trim()) {
+              pushToast('Task title required', 'Enter a title for this task before saving.', 'warning');
+              return;
+            }
             addTask({
               projectId: p.id,
               projectName: p.name,
-              title: form.title,
-              description: form.description,
+              title: form.title.trim(),
+              description: form.description.trim(),
               assigneeId: emp?.id || '',
               assigneeName: emp?.name || 'Unassigned',
               priority: form.priority,
@@ -237,15 +293,35 @@ export const TasksPage: React.FC = () => {
           }}
           className="space-y-4"
         >
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet.{' '}
+              {canCreateProject ? (
+                <Link to="/app/projects" onClick={() => setCreateOpen(false)} className="font-semibold underline">
+                  Create a project first
+                </Link>
+              ) : (
+                'Ask an administrator or project manager to create a project first.'
+              )}
+              .
+            </div>
+          )}
           <FormField label="Task Title" required><input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} /></FormField>
-          <FormField label="Project">
-            <select value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} className={inputClass}>
+          <FormField label="Project" required>
+            <select
+              value={effectiveProjectId}
+              disabled={projects.length === 0}
+              onChange={(e) => setForm({ ...form, projectId: e.target.value })}
+              className={inputClass}
+            >
+              {projects.length === 0 && <option value="">No projects available</option>}
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Assignee">
               <select value={form.assigneeId} onChange={(e) => setForm({ ...form, assigneeId: e.target.value })} className={inputClass}>
+                <option value="">Unassigned</option>
                 {employees.map((em) => <option key={em.id} value={em.id}>{em.name}</option>)}
               </select>
             </FormField>
@@ -262,7 +338,7 @@ export const TasksPage: React.FC = () => {
           <FormField label="Instructions"><textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputClass} /></FormField>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button type="submit">Create Task</Button>
+            <Button type="submit" disabled={projects.length === 0}>Create Task</Button>
           </div>
         </form>
       </Modal>

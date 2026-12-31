@@ -177,6 +177,9 @@ const CeoDashboard: React.FC = () => {
         subtitle="Company-wide portfolio health, profitability, cash flow, procurement, inventory, operational risks, and executive decisions."
         action={
           <>
+            <Button variant="outline" onClick={() => navigate('/app/tasks')}>
+              Tasks
+            </Button>
             <Button variant="outline" onClick={() => navigate('/app/risk-compliance')}>
               Risks ({highRisks.length} high)
             </Button>
@@ -257,19 +260,25 @@ const CeoDashboard: React.FC = () => {
               CONSTRUXA AI — Executive Summary (From Local Workspace Data)
             </div>
             <h2 className="font-display text-xl font-semibold mt-2">Management Attention Summary</h2>
-            <ul className="mt-3 space-y-2 text-sm text-slate-200 list-disc pl-5">
-              <li>
-                <strong>Schedule risk:</strong> {delayedProjects.length} projects require attention — review milestones and resource allocation.
-              </li>
-              <li>
-                <strong>Procurement & QS:</strong> Verify technical specs before awarding rebar orders and review pending variation orders.
-              </li>
-              <li>
-                <strong>Cash-flow & Inventory:</strong> {formatCompactCurrency(receivables)} outstanding receivables; {lowStockCount} SKUs at or below reorder threshold.
-              </li>
-            </ul>
+            {projects.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-200">
+                No projects have been recorded yet. Create your first project or connect the backend API to generate live executive summaries across schedule, procurement, cash flow, and inventory.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2 text-sm text-slate-200 list-disc pl-5">
+                <li>
+                  <strong>Schedule risk:</strong> {delayedProjects.length} projects require attention — review milestones and resource allocation.
+                </li>
+                <li>
+                  <strong>Procurement & QS:</strong> {purchaseOrders.length} active purchase orders tracked; review pending quotations and variation orders.
+                </li>
+                <li>
+                  <strong>Cash-flow & Inventory:</strong> {formatCompactCurrency(receivables)} outstanding receivables; {lowStockCount} SKUs at or below reorder threshold.
+                </li>
+              </ul>
+            )}
             <p className="text-[11px] text-slate-400 mt-3">
-              Boundary note: Live backend AI inference is not connected yet. All findings strictly reflect authorized frontend records.
+              Boundary note: Live backend AI inference is not connected yet. All findings strictly reflect authorized workspace records.
             </p>
           </div>
           <div className="lg:w-96 shrink-0 space-y-2.5">
@@ -587,37 +596,48 @@ const ProcurementDashboardOverview: React.FC = () => {
 
 /* 4. SITE MANAGER DASHBOARD */
 const SiteManagerDashboard: React.FC = () => {
-  const { projects, tasks, materials, safetyIncidents, addSiteReport, currentUser } = useApp();
+  const { projects, tasks, materials, safetyIncidents, addSiteReport, currentUser, hasPermission, pushToast } = useApp();
   const navigate = useNavigate();
-  const [projectId, setProjectId] = useState(projects[0]?.id || '');
-  const [workers, setWorkers] = useState('38');
+  const activeProjects = projects.filter((p) => p.status !== 'completed');
+  const [projectId, setProjectId] = useState(activeProjects[0]?.id || '');
+  const [workers, setWorkers] = useState('');
   const [completed, setCompleted] = useState('');
   const [issues, setIssues] = useState('');
   const [materialsUsed, setMaterialsUsed] = useState('');
+  const canRequestMaterial = hasPermission('procurement.request_material') || hasPermission('materials.manage_stock');
+  const effectiveProjectId = activeProjects.some((x) => x.id === projectId) ? projectId : activeProjects[0]?.id || '';
 
   const submitQuickLog = (e: React.FormEvent) => {
     e.preventDefault();
-    const p = projects.find((x) => x.id === projectId);
-    if (!p || !completed.trim()) return;
+    const p = activeProjects.find((x) => x.id === effectiveProjectId);
+    if (!p) {
+      pushToast('Project required', 'No active project is assigned yet. Create or assign a project before submitting a site report.', 'warning');
+      return;
+    }
+    if (!completed.trim()) {
+      pushToast('Summary required', 'Describe the work completed today before submitting.', 'warning');
+      return;
+    }
     addSiteReport({
       projectId: p.id,
       projectName: p.name,
       reportType: 'Daily',
       date: new Date().toISOString().slice(0, 10),
       submittedBy: currentUser?.name || 'Site Manager',
-      weather: 'Clear · 24°C',
+      weather: '',
       workersPresent: Number(workers) || 0,
-      workCompleted: completed,
-      workRemaining: 'See updated task list',
-      materialsUsed: materialsUsed || 'Logged in field sheet',
-      safetyObservations: 'Routine PPE check performed',
-      delaysOrIssues: issues || 'None reported',
+      workCompleted: completed.trim(),
+      workRemaining: '',
+      materialsUsed: materialsUsed.trim(),
+      safetyObservations: '',
+      delaysOrIssues: issues.trim(),
       inspectionStatus: issues.trim() ? 'attention_needed' : 'passed',
       photoLabels: [],
     });
     setCompleted('');
     setIssues('');
     setMaterialsUsed('');
+    setWorkers('');
   };
 
   return (
@@ -639,7 +659,7 @@ const SiteManagerDashboard: React.FC = () => {
         <MetricTile label="Active Tasks" value={`${tasks.filter((t) => t.status === 'in_progress').length}`} />
         <MetricTile label="Open Safety Items" value={`${safetyIncidents.filter((s) => s.status !== 'closed').length}`} tone="warning" />
         <MetricTile label="Low Material Alerts" value={`${materials.filter((m) => m.availableQty <= m.reorderLevel).length}`} tone="warning" />
-        <MetricTile label="Crew Logged Today" value={workers} />
+        <MetricTile label="Crew Logged Today" value={workers || '—'} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -649,20 +669,33 @@ const SiteManagerDashboard: React.FC = () => {
             Quick Daily Site Report
           </h2>
           <form onSubmit={submitQuickLog} className="space-y-3">
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md">
-              {projects.filter((p) => p.status !== 'completed').map((p) => (
+            {activeProjects.length === 0 && (
+              <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+                No active projects are available yet. Once a project is assigned, you can log daily site reports here.
+              </div>
+            )}
+            <select
+              value={effectiveProjectId}
+              disabled={activeProjects.length === 0}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md"
+            >
+              {activeProjects.length === 0 && <option value="">No active projects available</option>}
+              {activeProjects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
-            <input type="number" value={workers} onChange={(e) => setWorkers(e.target.value)} placeholder="Workers present" className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
+            <input type="number" min="0" value={workers} onChange={(e) => setWorkers(e.target.value)} placeholder="Workers present" className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
             <textarea required rows={3} value={completed} onChange={(e) => setCompleted(e.target.value)} placeholder="Work completed today..." className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
-            <input value={materialsUsed} onChange={(e) => setMaterialsUsed(e.target.value)} placeholder="Materials consumed (e.g. 40 bags cement)" className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
+            <input value={materialsUsed} onChange={(e) => setMaterialsUsed(e.target.value)} placeholder="Materials consumed (optional)" className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
             <input value={issues} onChange={(e) => setIssues(e.target.value)} placeholder="Delays, safety notes, or blockers (optional)" className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-md" />
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" size="lg" className="flex-1">Submit Daily Report</Button>
-              <Link to="/app/storekeeper?tab=requests" className="px-4 py-2.5 text-sm font-medium border border-slate-300 rounded-md text-slate-800 hover:bg-slate-50 flex items-center gap-1.5">
-                <Upload className="w-4 h-4" /> Request Material
-              </Link>
+              <Button type="submit" size="lg" className="flex-1" disabled={activeProjects.length === 0}>Submit Daily Report</Button>
+              {canRequestMaterial && (
+                <Link to="/app/storekeeper?tab=requests" className="px-4 py-2.5 text-sm font-medium border border-slate-300 rounded-md text-slate-800 hover:bg-slate-50 flex items-center gap-1.5">
+                  <Upload className="w-4 h-4" /> Request Material
+                </Link>
+              )}
             </div>
           </form>
         </Panel>
@@ -942,7 +975,12 @@ const StorekeeperDashboard: React.FC = () => {
 /* EMPLOYEE / WORKER DASHBOARD */
 const EmployeeDashboard: React.FC = () => {
   const { currentUser, tasks, updateTaskStatus, notifications } = useApp();
-  const myTasks = tasks.filter((t) => t.assigneeId === currentUser?.id || t.assigneeName.includes(currentUser?.name.split(' ')[0] || ''));
+  const firstName = currentUser?.name?.trim().split(' ')[0] || '';
+  const myTasks = tasks.filter(
+    (t) =>
+      (Boolean(currentUser?.id) && t.assigneeId === currentUser?.id) ||
+      (!t.assigneeId && Boolean(firstName) && t.assigneeName.toLowerCase().includes(firstName.toLowerCase()))
+  );
 
   return (
     <div className="space-y-6 max-w-4xl">
