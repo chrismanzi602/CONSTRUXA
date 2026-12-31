@@ -42,6 +42,7 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
     suppliers,
     currentUser,
     hasPermission,
+    pushToast,
     addMaterialRequest,
     createPurchaseOrder,
     updatePoDeliveryStatus,
@@ -89,10 +90,16 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
     reference: '',
   });
 
+  const effectiveProjectId = projects.some((x) => x.id === reqForm.projectId) ? reqForm.projectId : projects[0]?.id || '';
+  const effectiveMaterialId = materials.some((m) => m.id === movForm.materialId) ? movForm.materialId : materials[0]?.id || '';
+
   const handleNewRequest = (e: React.FormEvent) => {
     e.preventDefault();
-    const p = projects.find((x) => x.id === reqForm.projectId);
-    if (!p) return;
+    const p = projects.find((x) => x.id === effectiveProjectId);
+    if (!p) {
+      pushToast('Project required', 'Create a project before submitting a material request.', 'warning');
+      return;
+    }
     addMaterialRequest({
       projectId: p.id,
       projectName: p.name,
@@ -112,7 +119,10 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
     const q = quotations.find((x) => x.id === quoteId);
     const req = materialRequests.find((r) => r.id === q?.requestId);
     const proj = projects.find((p) => p.id === req?.projectId);
-    if (!q || !req || !proj) return;
+    if (!q || !req || !proj) {
+      pushToast('Cannot create PO', 'The linked quotation, requisition, or project could not be found.', 'warning');
+      return;
+    }
     createPurchaseOrder({
       requestId: req.id,
       projectId: proj.id,
@@ -457,8 +467,14 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
 
       <Modal open={reqModal} onClose={() => setReqModal(false)} title="Submit Material Request">
         <form onSubmit={handleNewRequest} className="space-y-4">
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create a project before submitting material requisitions.
+            </div>
+          )}
           <FormField label="Project" required>
-            <select value={reqForm.projectId} onChange={(e) => setReqForm({ ...reqForm, projectId: e.target.value })} className={inputClass}>
+            <select value={effectiveProjectId} disabled={projects.length === 0} onChange={(e) => setReqForm({ ...reqForm, projectId: e.target.value })} className={inputClass}>
+              {projects.length === 0 && <option value="">No projects available</option>}
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </FormField>
@@ -473,7 +489,7 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
           <FormField label="Notes"><textarea rows={2} value={reqForm.notes} onChange={(e) => setReqForm({ ...reqForm, notes: e.target.value })} className={inputClass} /></FormField>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setReqModal(false)}>Cancel</Button>
-            <Button type="submit">Submit Requisition</Button>
+            <Button type="submit" disabled={projects.length === 0}>Submit Requisition</Button>
           </div>
         </form>
       </Modal>
@@ -482,8 +498,11 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const mat = materials.find((m) => m.id === movForm.materialId);
-            if (!mat) return;
+            const mat = materials.find((m) => m.id === effectiveMaterialId);
+            if (!mat) {
+              pushToast('Material required', 'Add material SKUs to inventory before recording stock movements.', 'warning');
+              return;
+            }
             recordStockMovement({
               materialId: mat.id,
               materialName: mat.name,
@@ -498,8 +517,14 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
           }}
           className="space-y-4"
         >
-          <FormField label="Material">
-            <select value={movForm.materialId} onChange={(e) => setMovForm({ ...movForm, materialId: e.target.value })} className={inputClass}>
+          {materials.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No material SKUs are available yet. Register inventory items before logging movements.
+            </div>
+          )}
+          <FormField label="Material" required>
+            <select value={effectiveMaterialId} disabled={materials.length === 0} onChange={(e) => setMovForm({ ...movForm, materialId: e.target.value })} className={inputClass}>
+              {materials.length === 0 && <option value="">No materials available</option>}
               {materials.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.availableQty} {m.unit})</option>)}
             </select>
           </FormField>
@@ -517,7 +542,7 @@ export const ProcurementPage: React.FC<{ defaultTab?: string }> = ({ defaultTab 
           <FormField label="Project"><input value={movForm.projectName} onChange={(e) => setMovForm({ ...movForm, projectName: e.target.value })} className={inputClass} /></FormField>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setMovModal(false)}>Cancel</Button>
-            <Button type="submit">Record Movement</Button>
+            <Button type="submit" disabled={materials.length === 0}>Record Movement</Button>
           </div>
         </form>
       </Modal>

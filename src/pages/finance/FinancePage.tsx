@@ -100,10 +100,16 @@ export const FinancePage: React.FC = () => {
   const ap = invoices.filter((i) => i.type === 'payable').reduce((s, i) => s + (i.amount - i.paidAmount), 0);
   const readyForPayment = expenses.filter((e) => e.status === 'approved' && !e.paymentRecorded);
 
+  const effectiveExpProjectId = projects.some((x) => x.id === expForm.projectId) ? expForm.projectId : projects[0]?.id || '';
+  const effectiveInvProjectId = projects.some((x) => x.id === invForm.projectId) ? invForm.projectId : projects[0]?.id || '';
+
   const submitExpense = (e: React.FormEvent) => {
     e.preventDefault();
-    const p = projects.find((x) => x.id === expForm.projectId);
-    if (!p) return;
+    const p = projects.find((x) => x.id === effectiveExpProjectId);
+    if (!p) {
+      pushToast('Project required', 'Create a project before recording an expense.', 'warning');
+      return;
+    }
     addExpense({
       projectId: p.id,
       projectName: p.name,
@@ -120,8 +126,11 @@ export const FinancePage: React.FC = () => {
 
   const submitInvoice = (e: React.FormEvent) => {
     e.preventDefault();
-    const p = projects.find((x) => x.id === invForm.projectId);
-    if (!p) return;
+    const p = projects.find((x) => x.id === effectiveInvProjectId);
+    if (!p) {
+      pushToast('Project required', 'Create a project before creating an invoice.', 'warning');
+      return;
+    }
     addInvoice({
       type: invForm.type,
       counterparty: invForm.counterparty,
@@ -537,8 +546,14 @@ export const FinancePage: React.FC = () => {
 
       <Modal open={expModal} onClose={() => setExpModal(false)} title="Record Expense (Submission Only)" subtitle="Submitting creates an approval item — it does not record payment execution.">
         <form onSubmit={submitExpense} className="space-y-4">
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create a project before recording expenses.
+            </div>
+          )}
           <FormField label="Project" required>
-            <select value={expForm.projectId} onChange={(e) => setExpForm({ ...expForm, projectId: e.target.value })} className={inputClass}>
+            <select value={effectiveExpProjectId} disabled={projects.length === 0} onChange={(e) => setExpForm({ ...expForm, projectId: e.target.value })} className={inputClass}>
+              {projects.length === 0 && <option value="">No projects available</option>}
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </FormField>
@@ -559,13 +574,18 @@ export const FinancePage: React.FC = () => {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setExpModal(false)}>Cancel</Button>
-            <Button type="submit">Submit for Approval</Button>
+            <Button type="submit" disabled={projects.length === 0}>Submit for Approval</Button>
           </div>
         </form>
       </Modal>
 
       <Modal open={invModal} onClose={() => setInvModal(false)} title="Create Draft Invoice">
         <form onSubmit={submitInvoice} className="space-y-4">
+          {projects.length === 0 && (
+            <div className="p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-md">
+              No projects are available yet. Create a project before issuing an invoice.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Type">
               <select value={invForm.type} onChange={(e) => setInvForm({ ...invForm, type: e.target.value as 'receivable' | 'payable' })} className={inputClass}>
@@ -573,8 +593,9 @@ export const FinancePage: React.FC = () => {
                 <option value="payable">Payable (Supplier Bill)</option>
               </select>
             </FormField>
-            <FormField label="Project">
-              <select value={invForm.projectId} onChange={(e) => setInvForm({ ...invForm, projectId: e.target.value })} className={inputClass}>
+            <FormField label="Project" required>
+              <select value={effectiveInvProjectId} disabled={projects.length === 0} onChange={(e) => setInvForm({ ...invForm, projectId: e.target.value })} className={inputClass}>
+                {projects.length === 0 && <option value="">No projects available</option>}
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </FormField>
@@ -587,7 +608,7 @@ export const FinancePage: React.FC = () => {
           <FormField label="Description"><textarea rows={2} value={invForm.description} onChange={(e) => setInvForm({ ...invForm, description: e.target.value })} className={inputClass} /></FormField>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setInvModal(false)}>Cancel</Button>
-            <Button type="submit">Save Draft Invoice</Button>
+            <Button type="submit" disabled={projects.length === 0}>Save Draft Invoice</Button>
           </div>
         </form>
       </Modal>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -92,6 +92,17 @@ export const SettingsPage: React.FC<{ defaultTab?: string }> = ({ defaultTab = '
     language: company.language,
     email: company.email,
   });
+
+  useEffect(() => {
+    setCompDraft({
+      name: company.name,
+      location: company.location,
+      currency: company.currency,
+      dateFormat: company.dateFormat,
+      language: company.language,
+      email: company.email,
+    });
+  }, [company.name, company.location, company.currency, company.dateFormat, company.language, company.email]);
 
   const [roleName, setRoleName] = useState('');
   const [roleDesc, setRoleDesc] = useState('');

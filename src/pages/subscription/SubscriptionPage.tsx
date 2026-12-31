@@ -4,7 +4,8 @@ import { useApp } from '../../context/AppContext';
 import { Button, FilterTabs, IntegrationNoticeBanner, MetricTile, Panel, SectionHeader, StatusText } from '../../components/ui/Primitives';
 
 export const SubscriptionPage: React.FC = () => {
-  const { subscription, isSubscriptionLoaded, requestSubscriptionChange } = useApp();
+  const { subscription, isSubscriptionLoaded, hasPermission, requestSubscriptionChange } = useApp();
+  const canManageSubscription = hasPermission('subscription.manage');
   const [cycle, setCycle] = useState<'monthly' | 'annual'>(subscription.billingCycle);
 
   const plans: { id: 'starter' | 'growth' | 'enterprise'; name: string; audience: string; limits: string; features: string[] }[] = [
@@ -78,10 +79,14 @@ export const SubscriptionPage: React.FC = () => {
               <Button
                 className="mt-6 w-full"
                 variant={isCurrent ? 'outline' : 'primary'}
-                disabled={isCurrent && cycle === subscription.billingCycle}
+                disabled={!canManageSubscription || (isCurrent && cycle === subscription.billingCycle)}
                 onClick={() => requestSubscriptionChange(p.id, p.name, cycle)}
               >
-                {isCurrent && cycle === subscription.billingCycle ? 'Current Plan' : `Request ${p.name}`}
+                {!canManageSubscription
+                  ? 'Billing Permission Required'
+                  : isCurrent && cycle === subscription.billingCycle
+                  ? 'Current Plan'
+                  : `Request ${p.name}`}
               </Button>
             </Panel>
           );

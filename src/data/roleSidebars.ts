@@ -61,6 +61,7 @@ export const ROLE_SIDEBARS: Record<string, SidebarItem[]> = {
   ceo: [
     { label: 'Dashboard', to: '/app/overview', icon: LayoutDashboard },
     { label: 'Projects', to: '/app/projects', icon: Building2 },
+    { label: 'Tasks', to: '/app/tasks', icon: CheckSquare },
     { label: 'Finance', to: '/app/finance', icon: Wallet },
     { label: 'Operations', to: '/app/site-operations', icon: HardHat },
     { label: 'People', to: '/app/workforce', icon: Users },

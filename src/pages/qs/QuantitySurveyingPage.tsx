@@ -48,6 +48,7 @@ export const QuantitySurveyingPage: React.FC = () => {
     company,
     currentUser,
     hasPermission,
+    pushToast,
     addBoqItem,
     addMeasurement,
     addValuation,
@@ -165,17 +166,26 @@ export const QuantitySurveyingPage: React.FC = () => {
   const calcBase = selectedRate ? selectedRate.totalRate * (Number(estQty) || 0) : 0;
   const calcTotal = calcBase * (1 + (Number(estContingency) || 0) / 100);
 
+  const effectiveBoqProjectId = projects.some((p) => p.id === boqForm.projectId) ? boqForm.projectId : projects[0]?.id || '';
+  const effectiveMeasProjectId = projects.some((p) => p.id === measForm.projectId) ? measForm.projectId : projects[0]?.id || '';
+  const effectiveValProjectId = projects.some((p) => p.id === valForm.projectId) ? valForm.projectId : projects[0]?.id || '';
+  const effectiveVoProjectId = projects.some((p) => p.id === voForm.projectId) ? voForm.projectId : projects[0]?.id || '';
+
   const submitBoq = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === boqForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveBoqProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create a project before adding BOQ items.', 'warning');
+      return;
+    }
     const plannedQty = Number(boqForm.plannedQty) || 0;
     const measuredQty = Number(boqForm.measuredQty) || 0;
     const unitRate = Number(boqForm.unitRate) || 0;
     const actualCost = Number(boqForm.actualCost) || 0;
     addBoqItem({
       itemCode: boqForm.itemCode || `BOQ-${boqItems.length + 1}.1`,
-      projectId: boqForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       section: boqForm.section,
       description: boqForm.description,
       unit: boqForm.unit,
@@ -191,10 +201,14 @@ export const QuantitySurveyingPage: React.FC = () => {
 
   const submitMeasurement = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === measForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveMeasProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create a project before recording site measurements.', 'warning');
+      return;
+    }
     addMeasurement({
-      projectId: measForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       boqCode: measForm.boqCode,
       description: measForm.description,
       dimensionSpec: measForm.dimensionSpec,
@@ -204,15 +218,19 @@ export const QuantitySurveyingPage: React.FC = () => {
       status: 'submitted',
     });
     setMeasOpen(false);
-    setMeasForm({ ...measForm, description: '', dimensionSpec: '', quantity: '0' });
+    setMeasForm({ ...measForm, description: '', dimensionSpec: '', quantity: '' });
   };
 
   const submitValuation = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === valForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveValProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create a project before drafting an interim valuation.', 'warning');
+      return;
+    }
     addValuation({
-      projectId: valForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       period: valForm.period,
       grossWorkDone: Number(valForm.grossWorkDone) || 0,
       retentionAmount: Number(valForm.retentionAmount) || 0,
@@ -224,10 +242,14 @@ export const QuantitySurveyingPage: React.FC = () => {
 
   const submitVo = (e: React.FormEvent) => {
     e.preventDefault();
-    const proj = projects.find((p) => p.id === voForm.projectId);
+    const proj = projects.find((p) => p.id === effectiveVoProjectId);
+    if (!proj) {
+      pushToast('Project required', 'Create a project before submitting a variation order.', 'warning');
+      return;
+    }
     addVariationOrder({
-      projectId: voForm.projectId,
-      projectName: proj?.name || 'Project',
+      projectId: proj.id,
+      projectName: proj.name,
       title: voForm.title,
       reason: voForm.reason,
       costImpact: Number(voForm.costImpact) || 0,
@@ -235,7 +257,7 @@ export const QuantitySurveyingPage: React.FC = () => {
       submittedBy: currentUser?.name || 'Quantity Surveyor',
     });
     setVoOpen(false);
-    setVoForm({ ...voForm, title: '', reason: '', costImpact: '0', scheduleImpactDays: '0' });
+    setVoForm({ ...voForm, title: '', reason: '', costImpact: '', scheduleImpactDays: '' });
   };
 
   return (
