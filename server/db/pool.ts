@@ -56,6 +56,16 @@ export function getPostgresPool(): pg.Pool | null {
   return pool;
 }
 
+function isLocalDatabaseUrl(connectionString?: string): boolean {
+  if (!connectionString) return false;
+  try {
+    const host = new URL(connectionString).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  } catch {
+    return false;
+  }
+}
+
 export async function verifyPostgresConnection(): Promise<{
   connected: boolean;
   latencyMs?: number;
@@ -79,6 +89,20 @@ export async function verifyPostgresConnection(): Promise<{
     };
   } catch (err) {
     const code = (err as { code?: string }).code ?? 'CONNECTION_FAILED';
+    const expectedLocalOffline =
+      process.env.NODE_ENV !== 'production' &&
+      code === 'ECONNREFUSED' &&
+      isLocalDatabaseUrl(process.env.DATABASE_URL?.trim());
+
+    if (expectedLocalOffline) {
+      logger.warn('Local PostgreSQL server is not running; continuing without database adapter in development.');
+      return {
+        connected: false,
+        latencyMs: Date.now() - start,
+        details: 'Local PostgreSQL instance is unreachable (start PostgreSQL or point DATABASE_URL to your database).',
+      };
+    }
+
     logger.error('PostgreSQL connectivity probe failed', { errorCode: code });
     return {
       connected: false,

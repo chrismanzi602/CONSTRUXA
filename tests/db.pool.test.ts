@@ -16,4 +16,23 @@ describe('PostgreSQL Pool Foundation — Fail-Safe Without DATABASE_URL', () => 
       if (original !== undefined) process.env.DATABASE_URL = original;
     }
   });
+
+  it('reports unreachable localhost honestly without crashing in non-production', async () => {
+    const originalUrl = process.env.DATABASE_URL;
+    const originalEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    process.env.DATABASE_URL = 'postgresql://127.0.0.1:1/construxa_test';
+    try {
+      await closePostgresPool();
+      const probe = await verifyPostgresConnection();
+      assert.equal(probe.connected, false);
+      assert.match(probe.details, /unreachable|failed/i);
+      await closePostgresPool();
+    } finally {
+      if (originalUrl !== undefined) process.env.DATABASE_URL = originalUrl;
+      else delete process.env.DATABASE_URL;
+      if (originalEnv !== undefined) process.env.NODE_ENV = originalEnv;
+      else delete process.env.NODE_ENV;
+    }
+  });
 });

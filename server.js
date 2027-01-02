@@ -8000,6 +8000,15 @@ function getPostgresPool() {
   }
   return pool;
 }
+function isLocalDatabaseUrl(connectionString) {
+  if (!connectionString) return false;
+  try {
+    const host = new URL(connectionString).hostname.toLowerCase();
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+}
 async function verifyPostgresConnection() {
   const activePool = getPostgresPool();
   if (!activePool) {
@@ -8018,6 +8027,15 @@ async function verifyPostgresConnection() {
     };
   } catch (err) {
     const code = err.code ?? "CONNECTION_FAILED";
+    const expectedLocalOffline = process.env.NODE_ENV !== "production" && code === "ECONNREFUSED" && isLocalDatabaseUrl(process.env.DATABASE_URL?.trim());
+    if (expectedLocalOffline) {
+      logger.warn("Local PostgreSQL server is not running; continuing without database adapter in development.");
+      return {
+        connected: false,
+        latencyMs: Date.now() - start,
+        details: "Local PostgreSQL instance is unreachable (start PostgreSQL or point DATABASE_URL to your database)."
+      };
+    }
     logger.error("PostgreSQL connectivity probe failed", { errorCode: code });
     return {
       connected: false,
@@ -11816,12 +11834,11 @@ async function bootstrap() {
   }
   if (isDatabaseUrlConfigured()) {
     const probe = await verifyPostgresConnection();
-    logger.info("PostgreSQL startup connectivity probe completed", {
-      connected: probe.connected,
-      latencyMs: probe.latencyMs,
-      details: probe.details
-    });
     if (probe.connected) {
+      logger.info("PostgreSQL startup connectivity probe succeeded", {
+        connected: true,
+        latencyMs: probe.latencyMs
+      });
       const pool2 = getPostgresPool();
       if (pool2) {
         const roleReport = await inspectDatabaseRoleSecurity(pool2);
@@ -11843,7 +11860,10 @@ async function bootstrap() {
         logger.info("PostgreSQL DatabaseAdapter registered as the active persistence layer.");
       }
     } else {
-      logger.warn("PostgreSQL is configured but unreachable \u2014 keeping unconfigured adapter active (no fake fallback).");
+      logger.warn("PostgreSQL is configured but unreachable \u2014 keeping unconfigured adapter active (no fake fallback).", {
+        latencyMs: probe.latencyMs,
+        details: probe.details
+      });
     }
   }
   if (!getDatabaseAdapter().isConnected) {

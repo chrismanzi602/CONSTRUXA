@@ -27,12 +27,11 @@ async function bootstrap() {
 
   if (isDatabaseUrlConfigured()) {
     const probe = await verifyPostgresConnection();
-    logger.info('PostgreSQL startup connectivity probe completed', {
-      connected: probe.connected,
-      latencyMs: probe.latencyMs,
-      details: probe.details,
-    });
     if (probe.connected) {
+      logger.info('PostgreSQL startup connectivity probe succeeded', {
+        connected: true,
+        latencyMs: probe.latencyMs,
+      });
       const pool = getPostgresPool();
       if (pool) {
         const roleReport = await inspectDatabaseRoleSecurity(pool);
@@ -54,7 +53,10 @@ async function bootstrap() {
         logger.info('PostgreSQL DatabaseAdapter registered as the active persistence layer.');
       }
     } else {
-      logger.warn('PostgreSQL is configured but unreachable — keeping unconfigured adapter active (no fake fallback).');
+      logger.warn('PostgreSQL is configured but unreachable — keeping unconfigured adapter active (no fake fallback).', {
+        latencyMs: probe.latencyMs,
+        details: probe.details,
+      });
     }
   }
 
