@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
@@ -77,10 +79,7 @@ export function createApiApp(options?: { mountExtraRoutes?: (app: Express) => vo
             connected: db.connected,
             details: db.details,
           },
-          ai: {
-            provider: getAiProvider().name,
-            configured: getAiProvider().isConfigured,
-          },
+          ai: getAiProvider().getHealth(),
           auth: {
             jwtSecretConfigured: envConfig.jwtSecretFromEnv,
             refreshCookieSecure: envConfig.cookieSecure,
@@ -132,6 +131,53 @@ export function createApiApp(options?: { mountExtraRoutes?: (app: Express) => vo
   if (options?.mountExtraRoutes) {
     options.mountExtraRoutes(app);
   }
+
+  // Allowlisted same-origin download routes for CONSTRUXA SQL migrations (no path traversal, no .env access)
+  const ALLOWED_MIGRATION_FILES = new Set<string>([
+    '001_identity_companies_rbac.sql',
+    '002_projects_finance_procurement.sql',
+    '003_inventory_workforce_site_qs.sql',
+    '004_documents_approvals_comms_ai_billing_audit.sql',
+    '005_indexes_triggers_and_guards.sql',
+  ]);
+
+  app.get('/api/v1/downloads/migrations.zip', (_req, res, next) => {
+    const zipPath = path.resolve(process.cwd(), 'public', 'downloads', 'construxa-migrations.zip');
+    if (!fs.existsSync(zipPath)) {
+      res.status(404).json({ success: false, message: 'Migration archive not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.download(zipPath, 'construxa-migrations.zip', (err) => {
+      if (err && !res.headersSent) {
+        next(err);
+      }
+    });
+  });
+
+  app.get('/api/v1/downloads/migrations/:filename', (req, res, next) => {
+    const { filename } = req.params;
+    if (!ALLOWED_MIGRATION_FILES.has(filename)) {
+      res.status(404).json({ success: false, message: 'Migration file not found.' });
+      return;
+    }
+    const migrationsDir = path.resolve(process.cwd(), 'server', 'migrations');
+    const filePath = path.resolve(migrationsDir, filename);
+    if (!filePath.startsWith(`${migrationsDir}${path.sep}`) || !fs.existsSync(filePath)) {
+      res.status(404).json({ success: false, message: 'Migration file not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'text/sql; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.download(filePath, filename, (err) => {
+      if (err && !res.headersSent) {
+        next(err);
+      }
+    });
+  });
 
   // Catch-all for unknown /api/v1/* endpoints
   app.use('/api/v1', notFoundApiHandler);

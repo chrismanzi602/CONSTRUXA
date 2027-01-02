@@ -19,6 +19,7 @@ import {
   RequestDemoPage,
   SolutionsPage,
 } from './pages/public/PublicPages';
+import { MigrationDownloadPage } from './pages/public/MigrationDownloadPage';
 import { ActivateAccountPage, ForgotPasswordPage, LoginPage, RegisterChoicePage } from './pages/auth/AuthPages';
 import { CompanyOnboarding } from './pages/onboarding/CompanyOnboarding';
 
@@ -70,6 +71,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
           <Route path="/maintenance" element={<ServiceUnavailablePage />} />
+          <Route path="/download-migrations" element={<MigrationDownloadPage />} />
         </Route>
 
         {/* Full-screen 7-step Company Onboarding */}

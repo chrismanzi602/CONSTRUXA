@@ -126,7 +126,7 @@ export const ConstruxaAiPanel: React.FC<{
       <div className="mb-4 px-3 py-2 bg-slate-100 border border-slate-200 rounded-md text-xs text-slate-600 flex items-start gap-2">
         <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-500" />
         <span>
-          Frontend interface ready for <span className="font-mono">POST /api/ai/query</span>. Recommendations remain separate from executed operations until explicitly approved and confirmed by backend.
+          Frontend interface ready for <span className="font-mono">POST /api/v1/ai/query</span>. Recommendations remain separate from executed operations until explicitly approved and confirmed by backend.
         </span>
       </div>
 

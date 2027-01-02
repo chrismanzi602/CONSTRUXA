@@ -7,6 +7,7 @@ import {
   verifyPassword,
 } from '../../core/crypto';
 import { AppError } from '../../core/errors';
+import { assertPasswordNotCompromised } from '../../core/passwordPolicy';
 import { computeInitials, resolveAccessFromRoles, sanitizeUserAccount } from '../../core/roles';
 import { signAccessToken } from '../../core/tokens';
 import type { AuthSessionRecord, StoredUserRecord } from '../../repositories/contracts';
@@ -93,6 +94,7 @@ export async function registerStandaloneUser(
     });
   }
 
+  await assertPasswordNotCompromised(input.password, { email: input.email, name: input.name });
   const passwordHash = await hashPassword(input.password);
   const roleId = input.accountType === 'professional' ? 'private_engineer' : 'supplier';
   const defaultTitle = input.accountType === 'professional' ? 'Independent Engineer' : 'Supplier Representative';
@@ -412,6 +414,7 @@ export async function requestPasswordReset(email: string, meta: SessionClientMet
 
 export async function completePasswordReset(rawToken: string, newPassword: string, meta: SessionClientMeta): Promise<void> {
   const tokenHash = hashToken(rawToken);
+  await assertPasswordNotCompromised(newPassword);
   const newHash = await hashPassword(newPassword);
   const uow = getUnitOfWork();
 
@@ -451,6 +454,7 @@ export async function activateInvitedAccount(
   meta: SessionClientMeta
 ): Promise<IssuedAuthBundle> {
   const tokenHash = hashToken(rawToken);
+  await assertPasswordNotCompromised(newPassword);
   const passwordHash = await hashPassword(newPassword);
   const rawRefresh = generateOpaqueToken(48);
   const refreshHash = hashToken(rawRefresh);

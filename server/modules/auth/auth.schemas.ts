@@ -1,11 +1,7 @@
 import { z } from 'zod';
+import { strongPasswordSchema } from '../../core/passwordPolicy';
 
-const passwordSchema = z
-  .string()
-  .min(8, 'Password must be at least 8 characters long.')
-  .max(128, 'Password must not exceed 128 characters.')
-  .regex(/[A-Za-z]/, 'Password must contain at least one letter.')
-  .regex(/[0-9]/, 'Password must contain at least one number.');
+const passwordSchema = strongPasswordSchema;
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, 'Full name is required.').max(160),

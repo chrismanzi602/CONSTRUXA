@@ -145,7 +145,7 @@ describe('Phase 3 — Auth, Refresh Rotation, Multi-Role RBAC & Tenant Isolation
         name: 'Test Engineer',
         email: 'eng.phase3@example.com',
         phone: '+15550001111',
-        password: 'Password123',
+        password: 'CxPhase3!8492',
         accountType: 'professional',
       }),
     });
@@ -326,7 +326,7 @@ describe('Phase 3 — Auth, Refresh Rotation, Multi-Role RBAC & Tenant Isolation
     const loginRes = await fetch(`${srv.baseUrl}/api/v1/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'eng.phase3@example.com', password: 'Password123' }),
+      body: JSON.stringify({ email: 'eng.phase3@example.com', password: 'CxPhase3!8492' }),
     });
     assert.equal(loginRes.status, 200);
     const { data } = (await loginRes.json()) as { data: { accessToken: string } };

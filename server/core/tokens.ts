@@ -14,9 +14,13 @@ export interface AccessTokenPayload {
   iss: string;
   aud: string;
   iat: number;
+  nbf?: number;
   exp: number;
   jti: string;
 }
+
+const VALID_ACCOUNT_TYPES: ReadonlySet<AccountType> = new Set(['company', 'professional', 'supplier']);
+const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
 
 function base64UrlEncode(input: string | Buffer): string {
   return Buffer.from(input)
@@ -83,6 +87,21 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
   }
 
   const [encodedHeader, encodedPayload, providedSig] = parts;
+  if (
+    !encodedHeader ||
+    !encodedPayload ||
+    !providedSig ||
+    !BASE64URL_REGEX.test(encodedHeader) ||
+    !BASE64URL_REGEX.test(encodedPayload) ||
+    !BASE64URL_REGEX.test(providedSig)
+  ) {
+    throw new AppError({
+      statusCode: 401,
+      code: 'TOKEN_INVALID',
+      message: 'Invalid access token encoding.',
+    });
+  }
+
   let header: { alg?: string; typ?: string };
   let payload: AccessTokenPayload;
 
@@ -97,7 +116,7 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     });
   }
 
-  if (header.alg !== 'HS256' || header.typ !== 'JWT') {
+  if (!header || typeof header !== 'object' || header.alg !== 'HS256' || header.typ !== 'JWT') {
     throw new AppError({
       statusCode: 401,
       code: 'TOKEN_INVALID',
@@ -114,12 +133,36 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     });
   }
 
+  if (!payload || typeof payload !== 'object') {
+    throw new AppError({
+      statusCode: 401,
+      code: 'TOKEN_INVALID',
+      message: 'Access token payload is invalid.',
+    });
+  }
+
   const nowSec = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp <= nowSec) {
     throw new AppError({
       statusCode: 401,
       code: 'TOKEN_EXPIRED',
       message: 'Access token has expired. Please refresh your session.',
+    });
+  }
+
+  if (typeof payload.nbf === 'number' && (!Number.isFinite(payload.nbf) || payload.nbf > nowSec + 30)) {
+    throw new AppError({
+      statusCode: 401,
+      code: 'TOKEN_INVALID',
+      message: 'Access token is not yet valid.',
+    });
+  }
+
+  if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat) || payload.iat > nowSec + 30) {
+    throw new AppError({
+      statusCode: 401,
+      code: 'TOKEN_INVALID',
+      message: 'Access token issued-at claim is invalid.',
     });
   }
 
@@ -131,11 +174,20 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     });
   }
 
-  if (!payload.sub || !payload.sid || !payload.typ) {
+  if (
+    typeof payload.sub !== 'string' ||
+    !payload.sub.trim() ||
+    typeof payload.sid !== 'string' ||
+    !payload.sid.trim() ||
+    !(payload.cid === null || (typeof payload.cid === 'string' && payload.cid.trim().length > 0)) ||
+    !VALID_ACCOUNT_TYPES.has(payload.typ) ||
+    !Array.isArray(payload.roles) ||
+    !payload.roles.every((r) => typeof r === 'string')
+  ) {
     throw new AppError({
       statusCode: 401,
       code: 'TOKEN_INVALID',
-      message: 'Access token is missing required claims.',
+      message: 'Access token contains invalid or missing required claims.',
     });
   }
 

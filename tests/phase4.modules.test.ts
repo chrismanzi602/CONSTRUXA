@@ -396,11 +396,16 @@ describe('Phase 4 — End-to-End Business Modules (Test Adapter)', () => {
     // Unconfigured provider fails honestly with 503
     setAiProvider({
       name: 'unconfigured-test',
+      model: 'stub',
       isConfigured: false,
+      getHealth: () => ({ provider: 'unconfigured-test', model: 'stub', configured: false, status: 'unconfigured' }),
       answerQuery: async () => {
         throw new Error('Should not run');
       },
       proposeRole: async () => {
+        throw new Error('Should not run');
+      },
+      analyzeDocument: async () => {
         throw new Error('Should not run');
       },
     } satisfies AiProvider);
@@ -415,7 +420,9 @@ describe('Phase 4 — End-to-End Business Modules (Test Adapter)', () => {
     // Configured fake provider strictly for testing route wiring & human approval gate
     setAiProvider({
       name: 'test-stub',
+      model: 'stub-v1',
       isConfigured: true,
+      getHealth: () => ({ provider: 'test-stub', model: 'stub-v1', configured: true, status: 'ready' }),
       answerQuery: async () => ({
         content: 'Harbor Tower currently has 1 paid expense totaling 45000.',
         findings: ['Spent: 45000 out of 2500000'],
@@ -434,6 +441,20 @@ describe('Phase 4 — End-to-End Business Modules (Test Adapter)', () => {
         modules: ['finance'],
         permissions: ['finance.view'],
         rationale: 'Read-only finance monitoring.',
+      }),
+      analyzeDocument: async () => ({
+        documentType: 'general',
+        summary: 'Stub summary.',
+        extractedDates: [],
+        extractedQuantities: [],
+        extractedPrices: [],
+        keyEntities: [],
+        inconsistencies: [],
+        missingInformation: [],
+        claims: [],
+        sourceReferences: [],
+        promptInjectionFlagged: false,
+        requiresProfessionalVerification: false,
       }),
     });
 

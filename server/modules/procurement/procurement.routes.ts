@@ -311,6 +311,18 @@ suppliersRouter.post(
   async (req, res, next) => {
     try {
       const body = req.body as z.infer<typeof createQuotationSchema>;
+      if (
+        req.auth!.accountType === 'company' &&
+        body.companyId &&
+        body.companyId !== req.auth!.companyId
+      ) {
+        throw new AppError({
+          statusCode: 403,
+          code: 'FORBIDDEN',
+          message: 'Cross-company quotation submission is forbidden.',
+        });
+      }
+
       const targetCompanyId = req.auth!.accountType === 'company' ? req.auth!.companyId! : body.companyId;
       if (!targetCompanyId) {
         throw new AppError({
@@ -327,10 +339,26 @@ suppliersRouter.post(
 
       if (req.auth!.accountType === 'supplier') {
         const ownSupplier = await repos.procurement.findSupplierByUserId(req.auth!.userId);
-        if (ownSupplier) {
-          supplierId = ownSupplier.id;
-          supplierName = ownSupplier.businessName;
+        if (!ownSupplier) {
+          throw new AppError({
+            statusCode: 404,
+            code: 'NOT_FOUND',
+            message: 'Supplier profile not found.',
+          });
         }
+        const invitedRfqs = await repos.procurement.listRfqsForSupplier(ownSupplier.id);
+        const matchingRfq = invitedRfqs.find(
+          (rfq) => rfq.companyId === targetCompanyId && rfq.requestId === body.requestId && rfq.status === 'open'
+        );
+        if (!matchingRfq) {
+          throw new AppError({
+            statusCode: 403,
+            code: 'FORBIDDEN',
+            message: 'You are not invited to submit a quotation for this company request.',
+          });
+        }
+        supplierId = ownSupplier.id;
+        supplierName = ownSupplier.businessName;
       }
 
       const totalPrice = roundMoney(body.quantity * body.unitPrice + body.deliveryCost);

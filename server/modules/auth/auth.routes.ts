@@ -6,6 +6,7 @@ import { authenticate } from '../../middleware/authenticate';
 import { csrfProtectCookieAction } from '../../middleware/csrf';
 import { authRateLimiter } from '../../middleware/rateLimit';
 import { validateRequest } from '../../middleware/validate';
+import { runWithDbContext } from '../../db/context';
 import { getRepositories } from '../../repositories/registry';
 import {
   activateAccountSchema,
@@ -45,7 +46,10 @@ function clientMeta(req: Request, customDevice?: string): SessionClientMeta {
 // POST /api/v1/auth/register (standalone professional or supplier account)
 authRouter.post('/register', authRateLimiter, validateRequest({ body: registerSchema }), async (req, res, next) => {
   try {
-    const bundle = await registerStandaloneUser(req.body, clientMeta(req));
+    const bundle = await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => registerStandaloneUser(req.body, clientMeta(req))
+    );
     setRefreshCookie(res, bundle.refreshToken, bundle.refreshExpiresAt);
     sendSuccess(
       res,
@@ -68,7 +72,10 @@ authRouter.post('/register', authRateLimiter, validateRequest({ body: registerSc
 authRouter.post('/login', authRateLimiter, validateRequest({ body: loginSchema }), async (req, res, next) => {
   try {
     const { email, password, device } = req.body as { email: string; password: string; device?: string };
-    const bundle = await loginWithPassword(email, password, clientMeta(req, device));
+    const bundle = await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => loginWithPassword(email, password, clientMeta(req, device))
+    );
     setRefreshCookie(res, bundle.refreshToken, bundle.refreshExpiresAt);
     sendSuccess(
       res,
@@ -98,7 +105,10 @@ authRouter.post('/refresh', authRateLimiter, csrfProtectCookieAction, async (req
       });
     }
 
-    const bundle = await rotateRefreshSession(rawRefresh, clientMeta(req));
+    const bundle = await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => rotateRefreshSession(rawRefresh, clientMeta(req))
+    );
     setRefreshCookie(res, bundle.refreshToken, bundle.refreshExpiresAt);
     sendSuccess(
       res,
@@ -137,14 +147,24 @@ authRouter.post('/logout', csrfProtectCookieAction, async (req, res, next) => {
       }
     }
 
-    await logoutSession({
-      sessionId: req.auth?.sessionId || bearerSessionId,
-      rawRefreshToken: rawRefresh,
-      actorEmail: req.auth?.user.email,
-      companyId: req.auth?.companyId ?? bearerCompanyId,
-      actorUserId: req.auth?.userId ?? bearerUserId,
-      meta: clientMeta(req),
-    });
+    await runWithDbContext(
+      {
+        mode: 'auth_lookup',
+        userId: req.auth?.userId ?? bearerUserId,
+        companyId: req.auth?.companyId ?? bearerCompanyId,
+        sessionId: req.auth?.sessionId ?? bearerSessionId,
+        requestId: req.requestId ?? null,
+      },
+      () =>
+        logoutSession({
+          sessionId: req.auth?.sessionId || bearerSessionId,
+          rawRefreshToken: rawRefresh,
+          actorEmail: req.auth?.user.email,
+          companyId: req.auth?.companyId ?? bearerCompanyId,
+          actorUserId: req.auth?.userId ?? bearerUserId,
+          meta: clientMeta(req),
+        })
+    );
     clearRefreshCookie(res);
     sendSuccess(res, { loggedOut: true }, 'Signed out successfully');
   } catch (err) {
@@ -190,7 +210,10 @@ authRouter.get('/me/permissions', authenticate, async (req, res, next) => {
 authRouter.post('/forgot-password', authRateLimiter, validateRequest({ body: forgotPasswordSchema }), async (req, res, next) => {
   try {
     const { email } = req.body as { email: string };
-    await requestPasswordReset(email, clientMeta(req));
+    await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => requestPasswordReset(email, clientMeta(req))
+    );
     sendSuccess(
       res,
       { requested: true },
@@ -205,7 +228,10 @@ authRouter.post('/forgot-password', authRateLimiter, validateRequest({ body: for
 authRouter.post('/reset-password', authRateLimiter, validateRequest({ body: resetPasswordSchema }), async (req, res, next) => {
   try {
     const { token, password } = req.body as { token: string; password: string };
-    await completePasswordReset(token, password, clientMeta(req));
+    await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => completePasswordReset(token, password, clientMeta(req))
+    );
     clearRefreshCookie(res);
     sendSuccess(res, { reset: true }, 'Password has been reset. Please sign in with your new password.');
   } catch (err) {
@@ -217,7 +243,10 @@ authRouter.post('/reset-password', authRateLimiter, validateRequest({ body: rese
 authRouter.post('/activate', authRateLimiter, validateRequest({ body: activateAccountSchema }), async (req, res, next) => {
   try {
     const { token, password } = req.body as { token: string; password: string };
-    const bundle = await activateInvitedAccount(token, password, clientMeta(req));
+    const bundle = await runWithDbContext(
+      { mode: 'auth_lookup', requestId: req.requestId ?? null },
+      () => activateInvitedAccount(token, password, clientMeta(req))
+    );
     setRefreshCookie(res, bundle.refreshToken, bundle.refreshExpiresAt);
     sendSuccess(
       res,

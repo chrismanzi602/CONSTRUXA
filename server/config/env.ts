@@ -26,6 +26,9 @@ export interface ServerEnvConfig {
   cookieSameSite: 'none' | 'lax' | 'strict';
   geminiApiKeyConfigured: boolean;
   databaseUrlConfigured: boolean;
+  dbEnforceRlsRole: boolean;
+  dbAllowPrivilegedRole: boolean;
+  hibpPasswordCheckEnabled: boolean;
 }
 
 function parseOrigins(raw?: string): string[] {
@@ -77,8 +80,16 @@ export const envConfig: ServerEnvConfig = {
   cookieSameSite,
   geminiApiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
   databaseUrlConfigured: Boolean(process.env.DATABASE_URL?.trim()),
+  dbEnforceRlsRole: isProd
+    ? process.env.DB_ENFORCE_RLS_ROLE?.trim().toLowerCase() !== 'false'
+    : process.env.DB_ENFORCE_RLS_ROLE?.trim().toLowerCase() === 'true',
+  dbAllowPrivilegedRole: process.env.DB_ALLOW_PRIVILEGED_ROLE?.trim().toLowerCase() === 'true',
+  hibpPasswordCheckEnabled: process.env.HIBP_PASSWORD_CHECK_ENABLED?.trim().toLowerCase() === 'true',
 };
 
 if (isProd && !envConfig.jwtSecretFromEnv) {
   throw new Error('FATAL: JWT_ACCESS_SECRET must be set in production environment.');
+}
+if (isProd && envConfig.jwtAccessSecret.length < 32) {
+  throw new Error('FATAL: JWT_ACCESS_SECRET must be at least 32 characters long in production.');
 }

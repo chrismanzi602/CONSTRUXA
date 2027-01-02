@@ -20,12 +20,21 @@ export function requireCompanyTenant(req: Request, _res: Response, next: NextFun
     );
   }
 
+  const headerValue = (name: string): string | undefined => {
+    const raw = req.headers[name];
+    if (typeof raw === 'string' && raw.trim()) return raw.trim();
+    if (Array.isArray(raw) && typeof raw[0] === 'string' && raw[0].trim()) return raw[0].trim();
+    return undefined;
+  };
+
   const candidateIds = [
     typeof req.params?.companyId === 'string' ? req.params.companyId : undefined,
     typeof req.query?.companyId === 'string' ? req.query.companyId : undefined,
     req.body && typeof req.body === 'object' && typeof (req.body as { companyId?: unknown }).companyId === 'string'
       ? (req.body as { companyId: string }).companyId
       : undefined,
+    headerValue('x-company-id'),
+    headerValue('x-tenant-id'),
   ].filter(Boolean) as string[];
 
   for (const cid of candidateIds) {
@@ -38,6 +47,18 @@ export function requireCompanyTenant(req: Request, _res: Response, next: NextFun
         })
       );
     }
+  }
+
+  // Block client attempts to inject an arbitrary workspace context header when none is verified on the session.
+  const spoofedWorkspaceId = headerValue('x-workspace-id');
+  if (spoofedWorkspaceId) {
+    return next(
+      new AppError({
+        statusCode: 403,
+        code: 'FORBIDDEN',
+        message: 'Client-supplied workspace override headers are not permitted.',
+      })
+    );
   }
 
   next();

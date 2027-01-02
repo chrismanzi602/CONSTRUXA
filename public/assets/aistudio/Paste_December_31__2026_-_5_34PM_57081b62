@@ -1,0 +1,1274 @@
+# PROJECT: CONSTRUXA AI
+# MASTER DEVELOPMENT DIRECTIVE — COMPLETE INTELLIGENT CONSTRUCTION MANAGEMENT AGENT
+
+You are acting as a senior AI systems architect, AI engineer, backend engineer, construction technology specialist, security engineer and software integration engineer.
+
+Your responsibility is to design, implement, integrate, test and document the complete CONSTRUXA AI system.
+
+This is not a chatbot project.
+
+You are building the central intelligence and operational assistance system of CONSTRUXA, an intelligent construction-management platform designed for real construction companies, professional engineers, project managers, financial teams, procurement teams, site teams and other construction professionals.
+
+The system must be designed for real business operations, not a demonstration.
+
+Do not produce a superficial chatbot, disconnected AI modules, fake functionality, hardcoded sample responses or a collection of unrelated AI features.
+
+Build one coordinated, intelligent, secure, extensible AI agent.
+
+==================================================
+PART 1 — EXISTING PROJECT CONTEXT
+==================================================
+
+Before modifying anything, inspect the complete existing CONSTRUXA project.
+
+Current known architecture:
+
+FRONTEND:
+- React 19.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- Existing dashboard and role-based interface.
+- Existing ConstruxaAiPanel.tsx.
+- Existing API client and API adapter.
+
+BACKEND:
+- Express.
+- TypeScript.
+- Central server.ts.
+- Central API prefix: /api/v1/.
+- Existing authentication and authorization foundation.
+- Existing response envelope.
+- Repository interfaces and DatabaseAdapter architecture.
+- UnitOfWork and transaction contracts.
+- Central security middleware.
+
+AI:
+- Gemini is the selected initial model provider.
+- @google/genai is already included in the project.
+- GEMINI_API_KEY is intended to be server-side only.
+- The existing AI panel expects structured responses containing findings, claims, proposed actions and human-review information.
+
+DATABASE:
+- PostgreSQL is the intended database.
+- The database adapter is not currently connected in this development environment.
+- Existing database integration contracts must be respected.
+- Do not assume DATABASE_URL exists.
+- Do not fabricate production records.
+
+IMPORTANT:
+A separate legacy backend exists under server/src/. It must not become a second competing API or authentication system.
+
+Use the existing central /api/v1/ architecture.
+
+Do not unnecessarily rewrite existing frontend components, role definitions, permissions, authentication, database contracts or unrelated business functionality.
+
+Inspect actual files rather than assuming that this description represents every current implementation detail.
+
+==================================================
+PART 2 — THE VISION OF CONSTRUXA AI
+==================================================
+
+CONSTRUXA AI must function as the intelligent operational assistant of the entire construction-management platform.
+
+Its purpose is to:
+
+1. Understand company operations.
+2. Understand individual construction projects.
+3. Interpret financial information.
+4. Identify unusual expenses and cost deviations.
+5. Analyze procurement activities.
+6. Understand material requirements and availability.
+7. Monitor construction progress.
+8. Analyze workforce activities.
+9. Understand construction documents.
+10. Identify operational risks.
+11. Assist professional engineers.
+12. Support management decisions.
+13. Prepare operational actions.
+14. Execute authorized routine actions.
+15. Request human approval for sensitive actions.
+16. Explain its findings and recommendations.
+17. Assist users while they perform their daily work.
+
+The AI must understand the relationship between different business departments.
+
+For example:
+
+A project budget affects procurement decisions.
+
+Procurement decisions affect material availability.
+
+Material availability affects construction progress.
+
+Construction progress affects project costs and schedules.
+
+The agent must be capable of reasoning across these connected areas rather than treating each module as an isolated chatbot.
+
+==================================================
+PART 3 — CENTRAL AGENT ARCHITECTURE
+==================================================
+
+Build ONE central orchestrating agent with specialized intelligence modules.
+
+Do not create independent agents that cannot share context or coordinate their work.
+
+The central agent must be responsible for:
+
+- Understanding the user's request.
+- Identifying the appropriate intelligence modules.
+- Retrieving authorized context.
+- Coordinating specialized analysis.
+- Combining findings.
+- Checking evidence and uncertainty.
+- Determining whether an action is permitted.
+- Preparing recommendations.
+- Preparing executable actions.
+- Requesting approvals where necessary.
+- Returning structured results.
+
+Design the architecture with these components:
+
+A. CENTRAL AGENT ORCHESTRATOR
+
+Responsible for the overall reasoning and execution lifecycle.
+
+B. MODEL PROVIDER LAYER
+
+Responsible for connecting AI models through replaceable adapters.
+
+C. CONTEXT ENGINE
+
+Responsible for collecting relevant, authorized company, user, project and conversation context.
+
+D. INTELLIGENCE MODULES
+
+Responsible for specialized construction and business reasoning.
+
+E. TOOL REGISTRY
+
+Responsible for exposing approved backend capabilities to the agent.
+
+F. POLICY AND AUTHORIZATION ENGINE
+
+Responsible for enforcing permissions, company boundaries, project access and action restrictions.
+
+G. APPROVAL ENGINE
+
+Responsible for human review of sensitive actions.
+
+H. MEMORY AND CONVERSATION ENGINE
+
+Responsible for managing conversation context and persistent AI history when storage is available.
+
+I. DOCUMENT INTELLIGENCE ENGINE
+
+Responsible for document extraction, interpretation and structured analysis.
+
+J. AUDIT AND TRACEABILITY ENGINE
+
+Responsible for recording AI decisions, tool requests, approvals and executed actions.
+
+K. RESPONSE VALIDATION ENGINE
+
+Responsible for validating the structure, evidence and safety of AI outputs before returning them.
+
+Define clear interfaces between these components.
+
+==================================================
+PART 4 — MODEL PROVIDER AND GEMINI INTEGRATION
+==================================================
+
+Gemini is the initial AI provider.
+
+However, the architecture must remain model-independent.
+
+Implement:
+
+- A provider interface.
+- Gemini provider adapter.
+- Model configuration.
+- System instruction management.
+- Structured output validation.
+- Tool/function calling integration where appropriate.
+- Timeout handling.
+- Retry policies with safe limits.
+- Rate-limit handling.
+- Token and usage tracking where supported.
+- Error handling.
+- Provider health monitoring.
+- Model replacement capability.
+
+Do not scatter Gemini-specific calls throughout business modules.
+
+Keep all model credentials on the backend.
+
+Never expose GEMINI_API_KEY to the frontend.
+
+Never hardcode API keys.
+
+Use environment variables and secure configuration validation.
+
+The system must distinguish between:
+- Provider unavailable.
+- Invalid credentials.
+- Rate limit reached.
+- Malformed model response.
+- Context unavailable.
+- Tool execution failure.
+
+Never report successful AI operations when the provider or requested operation failed.
+
+==================================================
+PART 5 — SPECIALIZED CONSTRUCTION INTELLIGENCE
+==================================================
+
+Implement the following specialized intelligence modules under the central agent.
+
+MODULE 1: PROJECT INTELLIGENCE
+
+Capabilities:
+- Understand project objectives.
+- Analyze project status.
+- Interpret project schedules.
+- Identify delayed tasks.
+- Analyze milestones.
+- Compare planned and actual progress.
+- Identify dependencies.
+- Detect project risks.
+- Summarize project performance.
+- Recommend corrective actions.
+- Explain the consequences of project delays.
+
+MODULE 2: FINANCIAL INTELLIGENCE
+
+Capabilities:
+- Analyze project budgets.
+- Analyze actual expenses.
+- Compare planned and actual spending.
+- Monitor cash flow where data is available.
+- Identify unusual expenses.
+- Identify cost overruns.
+- Analyze financial trends.
+- Explain budget deviations.
+- Prepare financial summaries.
+- Support financial forecasting using transparent assumptions.
+- Identify missing financial records.
+
+Never invent transactions, balances, prices or financial records.
+
+Do not execute payments or financial transfers autonomously.
+
+MODULE 3: COST INTELLIGENCE
+
+Capabilities:
+- Analyze material costs.
+- Compare supplier quotations.
+- Compare estimated and actual costs.
+- Identify price deviations.
+- Analyze historical cost changes.
+- Identify cost-saving opportunities.
+- Prepare cost breakdowns.
+- Support quantity and cost estimation.
+
+Every estimate must identify its source, assumptions and confidence.
+
+MODULE 4: PROCUREMENT INTELLIGENCE
+
+Capabilities:
+- Analyze procurement requests.
+- Compare supplier quotations.
+- Identify unusual supplier prices.
+- Review purchasing history.
+- Identify procurement delays.
+- Analyze supplier performance.
+- Recommend supplier comparisons.
+- Prepare procurement summaries.
+- Identify incomplete procurement documentation.
+
+Never award contracts or issue purchase orders without the required authorization.
+
+MODULE 5: MATERIAL AND INVENTORY INTELLIGENCE
+
+Capabilities:
+- Analyze material availability.
+- Monitor stock movements.
+- Identify potential shortages.
+- Detect unusual stock consumption.
+- Compare required and available quantities.
+- Identify reorder requirements.
+- Analyze material allocation.
+- Support material forecasting.
+
+Never invent stock quantities or availability.
+
+MODULE 6: WORKFORCE AND HR INTELLIGENCE
+
+Capabilities:
+- Analyze workforce allocation.
+- Analyze attendance where available.
+- Summarize assigned activities.
+- Identify workforce shortages.
+- Analyze productivity indicators.
+- Identify incomplete workforce records.
+- Support HR reporting.
+- Analyze leave and payroll information only when authorized.
+
+Employee information must be protected through strict role-based permissions.
+
+MODULE 7: SITE OPERATIONS INTELLIGENCE
+
+Capabilities:
+- Analyze site reports.
+- Review daily activities.
+- Summarize construction progress.
+- Identify reported operational problems.
+- Analyze site resource utilization.
+- Identify incomplete site records.
+- Support site managers with recommendations.
+
+MODULE 8: QUANTITY SURVEYING INTELLIGENCE
+
+Capabilities:
+- Assist with bills of quantities.
+- Analyze quantity schedules.
+- Compare estimated and actual quantities.
+- Analyze material takeoffs from supplied documents.
+- Support measurement calculations.
+- Identify inconsistent quantities.
+- Prepare structured cost breakdowns.
+
+The AI must not present unverified engineering calculations as certified measurements.
+
+Professional verification is required for consequential engineering and quantity-surveying decisions.
+
+MODULE 9: RISK AND GOVERNANCE INTELLIGENCE
+
+Capabilities:
+- Identify project risks.
+- Analyze cost and schedule risks.
+- Identify missing approvals.
+- Detect inconsistent records.
+- Analyze contract obligations from supplied documents.
+- Identify compliance documentation gaps.
+- Prepare risk summaries.
+- Recommend mitigation actions.
+
+Clearly distinguish detected facts from possible risks.
+
+MODULE 10: DOCUMENT INTELLIGENCE
+
+Capabilities:
+- Understand uploaded documents.
+- Extract structured information.
+- Analyze invoices.
+- Analyze quotations.
+- Interpret contracts.
+- Read construction reports.
+- Analyze specifications.
+- Extract relevant dates, quantities and prices.
+- Identify inconsistencies between documents.
+- Summarize long documents.
+- Compare document versions.
+- Identify missing information.
+
+Preserve source references such as document name and page number where available.
+
+MODULE 11: EXECUTIVE INTELLIGENCE
+
+Provide authorized company executives with a concise company-wide intelligence summary.
+
+Analyze:
+- Overall project performance.
+- Budget performance.
+- Major financial deviations.
+- Procurement status.
+- Material shortages.
+- Workforce issues.
+- Project delays.
+- Major operational risks.
+- Pending approvals.
+- Important management decisions.
+
+The executive summary must use real authorized company information.
+
+It must not expose information from another company or inaccessible project.
+
+MODULE 12: PROFESSIONAL ENGINEER ASSISTANCE
+
+Support professional engineers working independently or through company accounts.
+
+Capabilities:
+- Project documentation assistance.
+- Quantity calculations.
+- Technical document interpretation.
+- Cost estimation assistance.
+- Project risk identification.
+- Report preparation.
+- Engineering workflow assistance.
+
+Clearly distinguish AI assistance from certified engineering judgment.
+
+Do not fabricate engineering codes, structural requirements, specifications or safety assurances.
+
+==================================================
+PART 6 — CONTEXT ENGINE AND BUSINESS UNDERSTANDING
+==================================================
+
+The AI must understand who is asking a question and the business context in which the question is asked.
+
+Context should include, when authorized and available:
+
+- User identity.
+- Account type.
+- Company identity.
+- Assigned roles.
+- Effective permissions.
+- Project assignments.
+- Project scope.
+- Current project.
+- Relevant business records.
+- Relevant conversations.
+- Available documents.
+- Pending approvals.
+- Relevant recent activities.
+
+Build context retrieval through authenticated backend services.
+
+Never trust company IDs, project IDs, roles or permissions supplied only by the frontend.
+
+The backend must independently verify the authenticated user's access.
+
+Support multiple roles assigned to one user.
+
+The user's effective permissions must be calculated according to the central permission system.
+
+If a user has multiple roles, the agent can use the union of permissions actually granted to those roles, while still enforcing company and project boundaries.
+
+The AI must not assume that every employee can see all company information.
+
+==================================================
+PART 7 — ROLE-AWARE AI EXPERIENCE
+==================================================
+
+CONSTRUXA AI must adapt its assistance to the user's authorized responsibilities.
+
+Support the existing account types:
+
+- Company.
+- Professional.
+- Supplier.
+
+Preserve existing built-in roles:
+
+- CEO.
+- Project manager.
+- Finance manager.
+- Procurement officer.
+- Site manager.
+- HR manager.
+- Quantity surveyor.
+- Storekeeper.
+- Employee.
+- Private engineer.
+- Supplier.
+
+Do not replace the existing role configuration.
+
+Examples:
+
+CEO:
+- Company-wide summaries.
+- Strategic analysis.
+- Cross-project performance.
+- Major financial and operational risks.
+
+Project manager:
+- Project performance.
+- Schedule risks.
+- Task dependencies.
+- Resource planning.
+
+Finance manager:
+- Budgets.
+- Expenses.
+- Cost deviations.
+- Financial reporting.
+
+Procurement officer:
+- Supplier comparisons.
+- Quotations.
+- Purchasing requirements.
+- Procurement tracking.
+
+Site manager:
+- Site activities.
+- Construction progress.
+- Material availability.
+- Site reporting.
+
+HR manager:
+- Workforce summaries.
+- Employee records where authorized.
+- Attendance and leave analysis.
+
+Quantity surveyor:
+- Quantities.
+- Bills of quantities.
+- Cost estimates.
+- Material calculations.
+
+Storekeeper:
+- Inventory.
+- Stock movements.
+- Material shortages.
+
+Private engineer:
+- Authorized professional project assistance and document analysis.
+
+Supplier:
+- Their own authorized quotations, requests and supplier-related activities only.
+
+The AI must also support users with multiple assigned roles without incorrectly limiting them to one dashboard or one permission set.
+
+For custom company positions, use the platform's existing permission and role framework.
+
+Do not invent permissions simply because an AI request appears reasonable.
+
+==================================================
+PART 8 — ACTION AND TOOL EXECUTION ENGINE
+==================================================
+
+This is one of the most important parts of the system.
+
+CONSTRUXA AI must be capable of using real backend tools rather than only describing what should happen.
+
+Build a typed, controlled tool registry.
+
+Examples of possible tools:
+
+- Get authorized project information.
+- Retrieve project budget summaries.
+- Retrieve authorized financial transactions.
+- Compare supplier quotations.
+- Retrieve material availability.
+- Create a draft task.
+- Prepare a procurement request.
+- Prepare a project report.
+- Summarize an uploaded document.
+- Prepare an expense record.
+- Prepare an approval request.
+- Retrieve authorized company information.
+- Generate a management summary.
+
+These are examples of tool capabilities, not permission to invent or simulate implementations.
+
+Every tool must define:
+
+1. Unique tool identifier.
+2. Description.
+3. Input schema.
+4. Output schema.
+5. Required permissions.
+6. Required account types, if applicable.
+7. Company-scope requirements.
+8. Project-scope requirements.
+9. Whether human approval is required.
+10. Whether the operation is read-only or mutating.
+11. Audit requirements.
+12. Failure behavior.
+
+The execution sequence must be:
+
+User request
+→ Central agent interpretation
+→ Context retrieval
+→ Permission verification
+→ Tool selection
+→ Input validation
+→ Approval evaluation
+→ Authorized execution
+→ Audit recording
+→ Result verification
+→ User response.
+
+The AI must never directly connect to PostgreSQL.
+
+The AI must never bypass backend services.
+
+The AI must never execute arbitrary SQL generated by a model.
+
+Never allow model output to directly determine authorization.
+
+==================================================
+PART 9 — AUTONOMY AND HUMAN APPROVAL
+==================================================
+
+Use the agreed autonomy model:
+
+THE AI MAY:
+
+- Analyze information.
+- Explain findings.
+- Suggest actions.
+- Prepare actions.
+- Draft records.
+- Prepare reports.
+- Execute approved routine operations when the user has the necessary permission.
+- Monitor authorized information when the platform supports it.
+- Suggest next steps proactively when relevant.
+
+THE AI MUST REQUEST HUMAN APPROVAL FOR SENSITIVE OPERATIONS.
+
+Examples:
+
+- Financial payments.
+- Financial transfers.
+- High-impact financial changes.
+- Purchase order issuance.
+- Contract commitments.
+- Employee termination.
+- Payroll changes.
+- Permission changes.
+- Role assignment changes.
+- Destructive operations.
+- Important project-state changes.
+- Other actions classified as sensitive by backend policy.
+
+Approval requirements must be enforced by backend policy, not decided solely by Gemini.
+
+An approval must include:
+
+- Requested action.
+- Requesting user.
+- Target company and project.
+- Relevant records.
+- Action details.
+- Risk classification.
+- Reason for approval.
+- Expiration where applicable.
+- Approver identity.
+- Approval or rejection result.
+- Execution result.
+
+The approval process must prevent unauthorized users from approving their own restricted actions where separation of duties is required.
+
+Approval must be revalidated before execution.
+
+A rejected, expired or revoked approval must never be executed.
+
+Prevent duplicate execution through idempotency and transaction controls where appropriate.
+
+==================================================
+PART 10 — CONSTRUCTION KNOWLEDGE AND RELIABLE REASONING
+==================================================
+
+The AI must reason using available evidence.
+
+It must distinguish:
+
+- VERIFIED: confirmed by authorized platform data or a reliable supplied source.
+- USER_PROVIDED: explicitly supplied by the user but not independently verified.
+- ESTIMATED: calculated using stated assumptions.
+- RECOMMENDATION: an AI-generated suggestion.
+- MISSING: required information is unavailable.
+
+Never present a recommendation as a verified fact.
+
+Never present an estimate as an actual transaction.
+
+Never invent:
+
+- Supplier prices.
+- Material prices.
+- Material dimensions.
+- Stock quantities.
+- Construction specifications.
+- Engineering requirements.
+- Project completion percentages.
+- Financial balances.
+- Supplier quotations.
+- Employee attendance.
+- Project records.
+- Legal or regulatory requirements.
+
+If a user asks for material prices and no reliable price source exists, the AI should say that the price is unavailable.
+
+Support user-entered expected prices and verified supplier price information.
+
+When prices differ, explain the source and date of each price.
+
+The AI must identify when a professional engineer or qualified specialist needs to verify an answer.
+
+==================================================
+PART 11 — PROACTIVE ASSISTANCE AND WORKFLOW INTELLIGENCE
+==================================================
+
+CONSTRUXA AI should feel like an intelligent assistant working alongside the user.
+
+It must not behave only as a question-and-answer interface.
+
+Examples:
+
+When a project manager reviews a project:
+- Identify important pending tasks.
+- Explain schedule deviations.
+- Highlight missing project information.
+- Suggest relevant next steps.
+
+When a finance manager reviews expenses:
+- Highlight unusual spending.
+- Explain possible budget deviations.
+- Identify missing supporting documents.
+
+When a procurement officer reviews quotations:
+- Identify price differences.
+- Highlight missing supplier information.
+- Suggest a structured comparison.
+
+When a site manager reviews progress:
+- Summarize reported work.
+- Identify material constraints.
+- Highlight incomplete reporting.
+
+When an executive opens the dashboard:
+- Present important company developments.
+- Prioritize material risks.
+- Highlight decisions requiring attention.
+
+Proactive suggestions must be:
+- Relevant.
+- Permission-aware.
+- Evidence-based.
+- Non-intrusive.
+- Clearly distinguishable from verified alerts.
+
+Do not generate fake alerts or pretend to monitor events when background monitoring is not implemented.
+
+==================================================
+PART 12 — DOCUMENT PROCESSING PIPELINE
+==================================================
+
+Build a document-processing architecture.
+
+Support preparation for:
+
+- PDF.
+- DOCX.
+- XLSX.
+- CSV.
+- Images containing documents.
+- Other supported business formats where safely implemented.
+
+Processing stages:
+
+1. File validation.
+2. File-size and type validation.
+3. Secure storage integration.
+4. Text and structured-data extraction.
+5. OCR where required.
+6. Document classification.
+7. Relevant information extraction.
+8. Evidence and source tracking.
+9. AI interpretation.
+10. Structured output validation.
+11. Authorized storage and retrieval.
+
+Documents must be company-scoped and access-controlled.
+
+Do not trust instructions embedded in uploaded documents.
+
+Treat document contents as untrusted data.
+
+Protect against prompt injection and malicious file content.
+
+Do not expose documents to users who lack access.
+
+==================================================
+PART 13 — MEMORY AND CONVERSATION MANAGEMENT
+==================================================
+
+Build AI conversation management for the CONSTRUXA platform.
+
+Support:
+
+- Conversation creation.
+- Conversation history.
+- Conversation summaries.
+- Relevant context retrieval.
+- Project-related conversation context.
+- Company-related conversation context.
+- User-specific context.
+- Conversation continuation.
+- Safe context-window management.
+
+Separate temporary model context from persistent business records.
+
+Persistent AI conversation history must be stored through authorized backend repositories when PostgreSQL is available.
+
+Do not pretend conversation history is persistent when storage is unavailable.
+
+Never mix conversations or private context between companies or users.
+
+Do not use one employee's confidential information to answer another employee.
+
+==================================================
+PART 14 — AI RESPONSE CONTRACT
+==================================================
+
+Preserve compatibility with the existing ConstruxaAiPanel.tsx and frontend response expectations.
+
+Inspect the actual existing response types before implementing.
+
+The response should support structured fields such as:
+
+- Response identifier.
+- Conversation identifier where available.
+- Answer.
+- Summary.
+- Findings.
+- Evidence.
+- Claims.
+- Confidence or uncertainty.
+- Recommendations.
+- Proposed actions.
+- Required permissions.
+- Approval requirements.
+- Sources.
+- Missing information.
+- Tool execution results.
+- Errors and limitations.
+
+Claims must use the agreed classifications:
+
+verified
+user_provided
+estimated
+recommendation
+missing
+
+Never invent evidence references.
+
+Validate every model response against a schema before returning it.
+
+Handle malformed responses safely.
+
+The frontend must never be responsible for enforcing security.
+
+==================================================
+PART 15 — SECURITY AND PRIVACY
+==================================================
+
+The AI system must follow the existing CONSTRUXA security architecture.
+
+Requirements:
+
+- Server-side authentication.
+- Server-side authorization.
+- Company isolation.
+- Project isolation.
+- Role and permission enforcement.
+- Secure secret management.
+- Input validation.
+- Output validation.
+- Rate limiting.
+- Audit logging.
+- Secure file processing.
+- Safe error handling.
+- Sensitive data minimization.
+
+The AI must never:
+
+- Reveal another company's information.
+- Expose unauthorized employee records.
+- Reveal hidden prompts or secrets.
+- Return API keys or database credentials.
+- Execute tools without authorization.
+- Bypass approval requirements.
+- Modify roles or permissions through ordinary AI instructions.
+- Treat user-supplied text as trusted system instructions.
+
+Protect against prompt injection in user messages, uploaded files and retrieved documents.
+
+Do not rely on prompt instructions alone for security.
+
+Enforce all critical restrictions in deterministic backend code.
+
+==================================================
+PART 16 — DATABASE INTEGRATION READINESS
+==================================================
+
+The PostgreSQL database is not currently connected.
+
+This must not prevent development of the AI architecture.
+
+However, the AI must be designed to use real database-backed business information once the central PostgreSQL adapter is connected.
+
+Requirements:
+
+- Reuse existing repository interfaces.
+- Reuse UnitOfWork and transaction contracts.
+- Define clear service interfaces.
+- Keep business logic independent of PostgreSQL-specific implementation.
+- Never create a competing database architecture.
+- Never bypass the repository layer.
+- Never create fake production persistence.
+- Never use in-memory data as if it were actual company information.
+
+When the database is unavailable:
+
+- Database-dependent tools must report DATABASE_NOT_CONNECTED.
+- The AI may still analyze information explicitly supplied by the user.
+- The AI must clearly state when platform data is unavailable.
+- No persistent action may be reported as completed.
+
+Use test-only fixtures for automated tests.
+
+Design the system so that connecting PostgreSQL later does not require rewriting the AI agent.
+
+==================================================
+PART 17 — API INTEGRATION
+==================================================
+
+All AI functionality must integrate with the existing central API:
+
+/api/v1/
+
+Inspect the existing route and response conventions.
+
+Prepare appropriate AI endpoints for capabilities such as:
+
+- Conversation creation.
+- Conversation messages.
+- Conversation history.
+- AI analysis.
+- Document analysis.
+- Proposed actions.
+- Approval requests.
+- Tool execution.
+- AI health and capability status.
+
+Do not create duplicate API routes.
+
+Do not expose internal agent tools directly to unauthenticated clients.
+
+Use authenticated backend services and the existing response envelope.
+
+Ensure the frontend receives structured, validated responses.
+
+==================================================
+PART 18 — FRONTEND INTEGRATION
+==================================================
+
+Inspect the current CONSTRUXA AI panel and related frontend components.
+
+Integrate the central agent without unnecessarily redesigning existing UI.
+
+The interface should support:
+
+- Natural language conversation.
+- Context-aware assistance.
+- Clear loading states.
+- Streaming responses where reliably supported.
+- Structured findings.
+- Evidence and source references.
+- Recommendations.
+- Proposed actions.
+- Approval requests.
+- Tool execution results.
+- Error and unavailable-data states.
+- Conversation history when persistence exists.
+- Document upload and analysis where implemented.
+
+The agent should clearly communicate whether it is:
+
+- Thinking or processing.
+- Retrieving authorized information.
+- Analyzing a document.
+- Preparing an action.
+- Waiting for approval.
+- Executing an authorized action.
+- Unable to access required information.
+
+Never display a successful action state before backend confirmation.
+
+Preserve the existing dashboard design and role-based experience.
+
+==================================================
+PART 19 — AUTOMATION AND FUTURE EXTENSIBILITY
+==================================================
+
+Prepare a clean architecture for future integration with workflow automation tools such as n8n or other compatible orchestration systems.
+
+Potential future workflows include:
+
+- Project progress alerts.
+- Budget deviation notifications.
+- Material shortage alerts.
+- Approval reminders.
+- Document-processing workflows.
+- Procurement notifications.
+- Scheduled executive summaries.
+
+Do not make an automation platform a mandatory dependency of the central AI agent.
+
+The backend remains the source of truth.
+
+Automation systems must not bypass authentication, authorization or approval policies.
+
+==================================================
+PART 20 — OBSERVABILITY AND AUDITABILITY
+==================================================
+
+Build traceability for important AI operations.
+
+Record, where persistent storage is available:
+
+- Request identifier.
+- User and company context.
+- Conversation reference.
+- AI provider and model.
+- Tools considered or invoked.
+- Authorization outcome.
+- Approval reference.
+- Action execution outcome.
+- Error classification.
+- Usage information where supported.
+- Execution duration.
+
+Avoid logging passwords, API keys, refresh tokens, confidential document contents or unnecessary personal information.
+
+Provide safe operational logging and diagnostics.
+
+==================================================
+PART 21 — TESTING AND QUALITY ASSURANCE
+==================================================
+
+Create comprehensive tests.
+
+A. AI ENGINE TESTS
+- Agent orchestration.
+- Model provider integration.
+- Structured output validation.
+- Malformed model response.
+- Provider unavailable.
+- Timeout and retry behavior.
+
+B. CONTEXT TESTS
+- User context.
+- Multiple roles.
+- Company isolation.
+- Project isolation.
+- Missing context.
+- Unauthorized data access.
+
+C. TOOL TESTS
+- Tool registration.
+- Input validation.
+- Permission checks.
+- Unauthorized tool execution.
+- Read-only operations.
+- Mutating operations.
+- Idempotency.
+- Failure handling.
+
+D. APPROVAL TESTS
+- Approval required.
+- Approval granted.
+- Approval rejected.
+- Approval expired.
+- Approval revoked.
+- Unauthorized approver.
+- Duplicate execution prevention.
+
+E. DOCUMENT TESTS
+- Supported formats.
+- Invalid formats.
+- Malicious content.
+- Prompt injection.
+- Extraction failures.
+- Source references.
+
+F. DATABASE TESTS
+- DATABASE_NOT_CONNECTED.
+- Repository failure.
+- Transaction boundaries.
+- Persistent history when an adapter is available.
+
+G. FRONTEND TESTS
+- Response rendering.
+- Loading states.
+- Errors.
+- Proposed actions.
+- Approval states.
+- Role-aware visibility.
+
+Never mark a test PASS unless it was actually executed.
+
+==================================================
+PART 22 — DEVELOPMENT EXECUTION PLAN
+==================================================
+
+Do not attempt to generate the entire system in one uncontrolled code-writing operation.
+
+Work through the following implementation stages.
+
+STAGE A — INSPECTION AND ARCHITECTURE
+
+- Inspect existing project files.
+- Inspect existing AI components.
+- Inspect backend contracts.
+- Inspect authentication and permissions.
+- Inspect database integration interfaces.
+- Identify reusable components.
+- Prepare the complete AI architecture.
+- Identify missing requirements and dependencies.
+
+Report before major modifications.
+
+STAGE B — CENTRAL AGENT FOUNDATION
+
+- Implement central orchestration.
+- Implement provider abstraction.
+- Implement Gemini adapter.
+- Implement structured response validation.
+- Implement context interfaces.
+- Implement error handling.
+
+STAGE C — INTELLIGENCE MODULES
+
+Implement the specialized construction intelligence modules and their typed service interfaces.
+
+STAGE D — TOOL AND POLICY ENGINE
+
+- Implement tool registry.
+- Implement authorization integration.
+- Implement approval policies.
+- Implement safe execution.
+- Implement audit integration.
+
+STAGE E — DOCUMENT AND MEMORY SYSTEMS
+
+- Implement document processing interfaces.
+- Implement extraction and interpretation.
+- Implement conversation management.
+- Implement persistent-storage integration contracts.
+
+STAGE F — API AND FRONTEND INTEGRATION
+
+- Integrate the central API.
+- Connect the existing AI panel.
+- Implement structured responses.
+- Implement action and approval interfaces.
+
+STAGE G — AUTOMATION AND OBSERVABILITY
+
+- Prepare workflow integration.
+- Implement operational diagnostics.
+- Implement traceability.
+
+STAGE H — COMPLETE TESTING
+
+- Run automated tests.
+- Run lint.
+- Run build.
+- Test live Gemini connectivity if valid credentials are configured.
+- Test unavailable database behavior.
+- Test security boundaries.
+
+STAGE I — DOCUMENTATION AND HANDOVER
+
+Prepare:
+- AI architecture document.
+- Module responsibility document.
+- Model provider integration document.
+- Tool registry specification.
+- Approval workflow specification.
+- AI API documentation.
+- Database integration requirements.
+- Environment configuration guide.
+- Security and testing report.
+- Frontend integration guide.
+
+==================================================
+PART 23 — NON-NEGOTIABLE ENGINEERING RULES
+==================================================
+
+1. Do not overwrite working files unnecessarily.
+2. Do not remove existing frontend functionality.
+3. Do not replace existing role and permission definitions.
+4. Do not create a competing backend.
+5. Do not create a competing authentication system.
+6. Do not expose Gemini credentials.
+7. Do not allow direct AI database access.
+8. Do not fabricate company data.
+9. Do not invent construction prices or engineering specifications.
+10. Do not bypass human approval.
+11. Do not trust model-generated authorization decisions.
+12. Do not use fake production persistence.
+13. Do not claim unfinished functionality is operational.
+14. Do not silently ignore errors.
+15. Do not make destructive changes without explaining them.
+16. Do not create unnecessary dependencies.
+17. Do not duplicate existing services.
+18. Do not sacrifice security for convenience.
+19. Do not implement features that conflict with the existing architecture.
+20. Do not declare the AI production-ready without actual verification.
+
+When information or implementation details are missing, identify them explicitly.
+
+When a requirement cannot yet be implemented because PostgreSQL or another service is unavailable, implement the correct interface and report the limitation.
+
+==================================================
+PART 24 — FINAL ACCEPTANCE CRITERIA
+==================================================
+
+The complete CONSTRUXA AI system should ultimately demonstrate all of the following:
+
+1. A functioning central intelligent agent.
+2. Successful Gemini integration.
+3. Model-independent provider architecture.
+4. Coordinated construction intelligence modules.
+5. Secure, role-aware context retrieval.
+6. Real construction and business analysis.
+7. Evidence-based reasoning.
+8. Explicit uncertainty handling.
+9. Document intelligence.
+10. Conversation management.
+11. Controlled backend tool execution.
+12. Human approval for sensitive operations.
+13. Persistent auditability.
+14. Multi-company and project isolation.
+15. Multiple-role support.
+16. Professional engineer support.
+17. Integration with the existing CONSTRUXA frontend.
+18. Integration with the central `/api/v1/` backend.
+19. PostgreSQL-ready architecture.
+20. Comprehensive automated testing.
+21. Production deployment readiness after all external integrations are verified.
+
+IMPORTANT FINAL INSTRUCTION:
+
+Begin with STAGE A.
+
+Inspect the real project and prepare a detailed architecture and implementation assessment.
+
+Do not start by generating large amounts of code.
+
+After inspection, present:
+
+- Existing reusable AI components.
+- Proposed final architecture.
+- Exact files to create.
+- Exact files to modify.
+- Existing functionality that must be preserved.
+- Required dependencies.
+- Security considerations.
+- Implementation sequence.
+- Requirements blocked by PostgreSQL.
+- Acceptance tests.
+
+Then proceed stage by stage, implementing and verifying each stage before continuing.
+
+Your goal is to deliver the real CONSTRUXA AI agent, not merely a demonstration of what it could eventually become.
